@@ -17,7 +17,7 @@ import { Button, Card, CategoryChip, EmptyState, ErrorState, LivePrice, Money, P
 
 function StatCard({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl bg-card p-3">
+    <div className="rounded-xl border border-line/60 bg-deep p-3">
       <p className="text-[10px] uppercase tracking-widest text-muted">{label}</p>
       <div className="mt-1 text-base font-bold text-white sm:text-lg">{children}</div>
     </div>
@@ -73,42 +73,45 @@ export function TickerPage() {
   return (
     <div className="grid gap-4 p-3 sm:p-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex min-w-0 flex-col gap-4">
-        {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
-            <Link to="/" className="mb-1 inline-flex items-center gap-1 text-xs text-muted hover:text-white lg:hidden">
-              <ArrowLeft size={13} /> Back
-            </Link>
-            <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-wide text-white">{sec.symbol}</h1>
-              <TypeBadge type={sec.assetType} />
-              {row && <TagBadge tag={row.holding.tag} />}
-            </div>
-            <p className="text-sm text-muted">
-              {sec.name} · {sec.exchange}
-            </p>
-            {row && row.holding.categoryIds.length > 0 && (
-              <div className="mt-1.5 flex flex-wrap gap-1">
-                {row.holding.categoryIds.map((id) => {
-                  const c = cats.find((x) => x.id === id)
-                  return c ? <CategoryChip key={id} name={c.name} color={c.color} /> : null
-                })}
+        {/* Header: ticker and price share one line on every screen size */}
+        <div>
+          <Link to="/" className="mb-1 inline-flex items-center gap-1 text-xs text-muted hover:text-white lg:hidden">
+            <ArrowLeft size={13} /> Back
+          </Link>
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <h1 className="text-xl font-bold tracking-wide text-white sm:text-2xl">{sec.symbol}</h1>
+                <TypeBadge type={sec.assetType} />
+                {row && <TagBadge tag={row.holding.tag} />}
               </div>
-            )}
-          </div>
-          <div className="flex items-start gap-3">
-            <div className="text-right">
-              <LivePrice value={price} className="text-3xl font-bold text-white" />
-              <p className={clsx('tnum text-sm font-semibold', dayPct >= 0 ? 'text-gain' : 'text-loss')}>
-                {dayPct >= 0 ? '▲' : '▼'} {quote && <Money value={quote.price - quote.prevClose} signed />} ({fmtPct(dayPct)}) {isNav ? `NAV as of ${fmtDate(bars.data?.at(-1)?.date ?? todayISO(), { month: 'short', day: 'numeric' })}` : 'today'}
+              <p className="truncate text-xs text-muted sm:text-sm">
+                {sec.name} · {sec.exchange}
               </p>
             </div>
-            {row && (
-              <Button variant="outline" onClick={() => setEditOpen(true)} aria-label={`Edit ${sec.symbol}`}>
-                <Pencil size={14} /> <span className="hidden sm:inline">Edit</span>
-              </Button>
-            )}
+            <div className="flex shrink-0 items-start gap-2 sm:gap-3">
+              <div className="text-right">
+                <LivePrice value={price} className="text-xl font-bold text-white sm:text-3xl" />
+                <p className={clsx('tnum whitespace-nowrap text-[11px] font-semibold sm:text-sm', dayPct >= 0 ? 'text-gain' : 'text-loss')}>
+                  {dayPct >= 0 ? '▲' : '▼'} {quote && <Money value={quote.price - quote.prevClose} signed />} ({fmtPct(dayPct)})
+                  <span className="hidden sm:inline"> {isNav ? `NAV as of ${fmtDate(bars.data?.at(-1)?.date ?? todayISO(), { month: 'short', day: 'numeric' })}` : 'today'}</span>
+                </p>
+              </div>
+              {row && (
+                <Button variant="outline" className="px-2 sm:px-3" onClick={() => setEditOpen(true)} aria-label={`Edit ${sec.symbol}`}>
+                  <Pencil size={14} /> <span className="hidden sm:inline">Edit</span>
+                </Button>
+              )}
+            </div>
           </div>
+          {row && row.holding.categoryIds.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1">
+              {row.holding.categoryIds.map((id) => {
+                const c = cats.find((x) => x.id === id)
+                return c ? <CategoryChip key={id} name={c.name} color={c.color} /> : null
+              })}
+            </div>
+          )}
         </div>
 
         {!row ? (
@@ -131,7 +134,7 @@ export function TickerPage() {
                 <PnL value={m!.unrealized} pct={m!.unrealizedPct} money={true} className="text-sm sm:text-base" />
               </StatCard>
             </div>
-            <Card className="h-[24rem] sm:h-[28rem]">
+            <Card chart className="h-[24rem] sm:h-[28rem]">
               <PerformanceChart points={perf.points} events={perf.events} intraday={intraday} prevClose={quote?.prevClose ?? price} loading={bars.isLoading} />
             </Card>
             {row.holding.notes && (
