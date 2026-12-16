@@ -36,7 +36,7 @@ function TradeForm({ holding, editing, defaultPrice, onDone }: { holding: Holdin
   }
 
   return (
-    <form onSubmit={save} noValidate className="flex flex-col gap-3 rounded-xl border border-line bg-card p-3">
+    <form onSubmit={save} noValidate className="flex flex-col gap-3 rounded-xl border border-line bg-page p-3">
       <p className="text-xs font-semibold uppercase tracking-wider text-muted">{editing ? 'Edit Entry' : 'New Entry'}</p>
       <Field label="Action">
         {() => (
@@ -104,7 +104,7 @@ export function TransactionPanel({ holding, currentPrice }: { holding: HoldingDe
       ) : (
         <ul className="flex flex-col gap-1.5">
           {txns.map((t) => (
-            <li key={t.id} className="group flex items-center gap-2 rounded-lg bg-card px-3 py-2">
+            <li key={t.id} className="group flex items-center gap-2 rounded-lg border border-line/40 bg-page px-3 py-2">
               <div className="min-w-0 flex-1">
                 <p className="tnum text-sm text-white">
                   <span className={clsx('font-bold', t.side === 'buy' ? 'text-gain' : 'text-loss')}>{t.side === 'buy' ? '▲ Bought' : '▼ Sold'}</span> {fmtShares(t.shares)} @ <Money value={t.price} />

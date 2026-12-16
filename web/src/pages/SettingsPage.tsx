@@ -182,7 +182,7 @@ export function SettingsPage() {
         <SectionLabel className="mb-3">Portfolios</SectionLabel>
         <ul className="flex flex-col gap-1">
           {portfolios.map((p) => (
-            <li key={p.id} className="flex items-center gap-2 rounded-lg bg-card px-3 py-2">
+            <li key={p.id} className="flex items-center gap-2 rounded-lg border border-line/40 bg-page px-3 py-2">
               {editing === p.id ? (
                 <InlineEdit value={p.name} onCancel={() => setEditing(null)} onSave={(name) => guard(async () => { await pm.rename.mutateAsync({ id: p.id, name }); setEditing(null) })} />
               ) : (
@@ -230,7 +230,7 @@ export function SettingsPage() {
         <SectionLabel className="mb-3">Categories</SectionLabel>
         <ul className="flex flex-col gap-1">
           {cats.map((c) => (
-            <li key={c.id} className="flex items-center gap-2 rounded-lg bg-card px-3 py-2">
+            <li key={c.id} className="flex items-center gap-2 rounded-lg border border-line/40 bg-page px-3 py-2">
               <input type="color" aria-label={`Color for ${c.name}`} value={c.color} onChange={(e) => cm.update.mutate({ id: c.id, patch: { color: e.target.value } })} className="size-5 cursor-pointer rounded border-0 bg-transparent p-0" />
               {editing === c.id ? (
                 <InlineEdit value={c.name} onCancel={() => setEditing(null)} onSave={(name) => guard(async () => { await cm.update.mutateAsync({ id: c.id, patch: { name } }); setEditing(null) })} />

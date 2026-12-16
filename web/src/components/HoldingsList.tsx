@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useNavigate } from 'react-router'
 import clsx from 'clsx'
-import { Check, Plus, Search, SlidersHorizontal } from 'lucide-react'
+import { Check, FileUp, Plus, Search, SlidersHorizontal } from 'lucide-react'
 import type { HoldingRowData } from '../hooks/usePortfolio'
 import { useCategories } from '../hooks/queries'
 import { SORT_OPTIONS, sortAndFilter } from '../lib/sortFilter'
@@ -28,11 +28,11 @@ export function SortFilterMenu() {
   const active = categoryFilter !== null
   return (
     <div className="relative" ref={ref}>
-      <IconButton label="Sort & Filter" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={clsx(active && 'text-gain')}>
+      <IconButton label="Sort & Filter" aria-expanded={open} onClick={() => setOpen((o) => !o)} className={clsx(active && 'bg-card text-white')}>
         <SlidersHorizontal size={16} />
       </IconButton>
       {open && (
-        <div role="menu" className="absolute right-0 z-30 mt-1 w-60 rounded-xl border border-line bg-surface p-2 shadow-2xl">
+        <div role="menu" className="absolute right-0 z-30 mt-1 max-h-[min(70vh,calc(100dvh-11rem))] w-60 overflow-y-auto overscroll-contain rounded-xl border border-line bg-deep p-2 shadow-2xl">
           <p className="px-2 pb-1 pt-1 text-sm font-bold text-white">Sort & Filter</p>
           {SORT_OPTIONS.map((g) => (
             <div key={g.group} className="py-1">
@@ -75,6 +75,51 @@ export function SortFilterMenu() {
   )
 }
 
+/** The sidebar "+" button: add a stock by hand, or import a statement PDF. */
+export function AddMenu() {
+  const [open, setOpen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
+  const openAdd = useUi((s) => s.openAdd)
+  const nav = useNavigate()
+  useEffect(() => {
+    if (!open) return
+    const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false)
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
+    document.addEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+  const item = 'flex w-full items-start gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-card'
+  return (
+    <div className="relative" ref={ref}>
+      <IconButton label="Add" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)} className="bg-primary text-white hover:bg-primary-hover">
+        <Plus size={16} />
+      </IconButton>
+      {open && (
+        <div role="menu" className="absolute right-0 z-30 mt-1 w-60 rounded-xl border border-line bg-deep p-1.5 shadow-2xl">
+          <button role="menuitem" className={item} onClick={() => { setOpen(false); openAdd() }}>
+            <Plus size={16} className="mt-0.5 shrink-0 text-white" />
+            <span>
+              <span className="block text-sm font-semibold text-white">Add stock</span>
+              <span className="block text-xs text-muted">Ticker, average price and shares</span>
+            </span>
+          </button>
+          <button role="menuitem" className={item} onClick={() => { setOpen(false); nav('/import') }}>
+            <FileUp size={16} className="mt-0.5 shrink-0 text-white" />
+            <span>
+              <span className="block text-sm font-semibold text-white">Import PDF</span>
+              <span className="block text-xs text-muted">Read a Fidelity statement</span>
+            </span>
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function HoldingRow({ row }: { row: HoldingRowData }) {
   const { holding: h, m } = row
   const closed = m.shares === 0
@@ -84,7 +129,7 @@ export function HoldingRow({ row }: { row: HoldingRowData }) {
       className={({ isActive }) =>
         clsx(
           'block rounded-lg border px-3 py-2.5 transition-colors',
-          isActive ? 'border-primary bg-[#003d0a]' : 'border-transparent bg-card hover:border-line hover:bg-[#12331a]',
+          isActive ? 'border-primary bg-[#003d0a]' : 'border-line/50 bg-deep hover:border-line hover:bg-[#0b1a0e]',
         )
       }
     >
@@ -125,9 +170,7 @@ export function HoldingsList({ rows, isLoading }: { rows: HoldingRowData[]; isLo
           <input aria-label="Search holdings" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search" className={clsx(inputClass, 'py-1.5 pl-8')} />
         </div>
         <SortFilterMenu />
-        <IconButton label="Add stock" onClick={() => openAdd()} className="bg-primary text-white hover:bg-primary-hover">
-          <Plus size={16} />
-        </IconButton>
+        <AddMenu />
       </div>
       <div className="-mx-1 flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-1 pb-2">
         {isLoading ? (

@@ -9,7 +9,7 @@ import { Skeleton } from './ui'
 
 /** Series colors, validated for CVD + contrast on the dark surface (dataviz validator). */
 export const SERIES = { mine: '#2aa86b', market: '#4a8fe0' }
-const AXIS = { stroke: 'transparent', tick: { fill: '#6aaf72', fontSize: 11 }, tickLine: false }
+const AXIS = { stroke: 'transparent', tick: { fill: '#9ba39d', fontSize: 11 }, tickLine: false }
 const GRID = <CartesianGrid stroke="#005810" strokeOpacity={0.35} vertical={false} />
 
 export function RangeTabs<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string; short?: string }[]; onChange: (v: T) => void }) {
@@ -96,9 +96,9 @@ export function PortfolioChart({ series, loading }: { series: PortfolioPoint[]; 
               {GRID}
               <XAxis dataKey="date" {...AXIS} minTickGap={48} tickFormatter={tickDate(range === 'ALL')} />
               <YAxis {...AXIS} width={hidden ? 8 : 64} tick={hidden ? false : AXIS.tick} tickFormatter={(v: number) => fmtMoney(v, { compact: true }).replace('.00', '')} domain={['auto', 'auto']} />
-              {metric === 'pnl' && <ReferenceLine y={0} stroke="#a5d6a7" strokeOpacity={0.4} strokeDasharray="4 4" />}
+              {metric === 'pnl' && <ReferenceLine y={0} stroke="#9ba39d" strokeOpacity={0.4} strokeDasharray="4 4" />}
               <Tooltip
-                cursor={{ stroke: '#a5d6a7', strokeOpacity: 0.5 }}
+                cursor={{ stroke: '#9ba39d', strokeOpacity: 0.5 }}
                 content={(p: any) =>
                   p.active && p.payload?.length ? (
                     <TooltipBox>
@@ -205,9 +205,9 @@ export function PerformanceChart({
               {GRID}
               <XAxis dataKey="time" {...AXIS} minTickGap={40} />
               <YAxis {...AXIS} width={56} domain={['auto', 'auto']} tickFormatter={(v: number) => `$${v.toFixed(v < 10 ? 2 : 0)}`} />
-              <ReferenceLine y={prevClose} stroke="#a5d6a7" strokeOpacity={0.5} strokeDasharray="4 4" label={{ value: 'Prev close', fill: '#6aaf72', fontSize: 10, position: 'insideTopLeft' }} />
+              <ReferenceLine y={prevClose} stroke="#9ba39d" strokeOpacity={0.5} strokeDasharray="4 4" label={{ value: 'Prev close', fill: '#9ba39d', fontSize: 10, position: 'insideTopLeft' }} />
               <Tooltip
-                cursor={{ stroke: '#a5d6a7', strokeOpacity: 0.5 }}
+                cursor={{ stroke: '#9ba39d', strokeOpacity: 0.5 }}
                 content={(p: any) =>
                   p.active && p.payload?.length ? (
                     <TooltipBox>
@@ -236,9 +236,9 @@ export function PerformanceChart({
               {GRID}
               <XAxis dataKey="date" {...AXIS} minTickGap={48} tickFormatter={tickDate(range === 'ALL' || range === '1Y')} />
               <YAxis {...AXIS} width={52} tickFormatter={(v: number) => `${Math.round(v * 100)}%`} domain={['auto', 'auto']} />
-              <ReferenceLine y={0} stroke="#a5d6a7" strokeOpacity={0.4} strokeDasharray="4 4" />
+              <ReferenceLine y={0} stroke="#9ba39d" strokeOpacity={0.4} strokeDasharray="4 4" />
               <Tooltip
-                cursor={{ stroke: '#a5d6a7', strokeOpacity: 0.5 }}
+                cursor={{ stroke: '#9ba39d', strokeOpacity: 0.5 }}
                 content={(p: any) => {
                   if (!p.active || !p.payload?.length) return null
                   const pt = p.payload[0].payload as PerfPoint

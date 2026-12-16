@@ -32,7 +32,7 @@ function AvatarMenu() {
         {initials(user?.email ?? '?')}
       </button>
       {open && (
-        <div role="menu" className="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-line bg-surface p-1.5 shadow-2xl">
+        <div role="menu" className="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-line bg-deep p-1.5 shadow-2xl">
           <p className="truncate px-2.5 py-2 text-xs text-muted">{user?.email}</p>
           <Link role="menuitem" to="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-md px-2.5 py-2 text-sm text-soft hover:bg-card hover:text-white">
             <Settings size={15} /> Settings
@@ -56,7 +56,7 @@ function AvatarMenu() {
 export function TopBar({ totals, portfolio, portfolios }: { totals: Totals; portfolio?: Portfolio; portfolios: Portfolio[] }) {
   const { privacyMode, set } = useSettings()
   return (
-    <header className="flex shrink-0 items-center gap-3 border-b border-line/50 bg-surface px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-4">
+    <header className="flex shrink-0 items-center gap-3 border-b border-line bg-page px-3 py-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] sm:px-4">
       <Link to="/" className="flex items-center gap-2">
         <span className="flex size-8 items-center justify-center rounded-lg bg-primary">
           <TrendingUp size={18} className="text-white" />

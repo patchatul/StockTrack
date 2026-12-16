@@ -6,8 +6,9 @@ import { TAG_LABEL, TYPE_LABEL } from '../types'
 import { fmtMoney, fmtPct } from '../lib/format'
 import { useSettings } from '../store/settings'
 
-export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={clsx('rounded-2xl border border-line/60 bg-surface p-4', className)}>{children}</section>
+/** Boxes are near-black green; pass `chart` for chart boxes, which keep the lighter green. */
+export function Card({ className, children, chart }: { className?: string; children: ReactNode; chart?: boolean }) {
+  return <section className={clsx('rounded-2xl border border-line/60 p-4', chart ? 'bg-surface' : 'bg-deep', className)}>{children}</section>
 }
 
 export function SectionLabel({ children, className }: { children: ReactNode; className?: string }) {
@@ -120,7 +121,7 @@ export function Money({ value, signed, compact, className }: { value: number; si
 export function PnL({ value, pct, className, money = true }: { value: number; pct?: number; className?: string; money?: boolean }) {
   const up = value >= 0
   return (
-    <span className={clsx('tnum inline-flex items-center gap-1', up ? 'text-gain' : 'text-loss', className)}>
+    <span className={clsx('tnum inline-flex flex-wrap items-center gap-x-1', up ? 'text-gain' : 'text-loss', className)}>
       <span aria-hidden>{up ? '▲' : '▼'}</span>
       {money && <Money value={value} signed />}
       {pct !== undefined && <span className={money ? 'opacity-80' : ''}>{money ? `(${fmtPct(pct)})` : fmtPct(pct)}</span>}
@@ -185,13 +186,13 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div
         ref={panel}
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={clsx('max-h-[92dvh] w-full overflow-y-auto rounded-t-2xl border border-line bg-surface p-5 shadow-2xl sm:rounded-2xl', wide ? 'sm:max-w-xl' : 'sm:max-w-md')}
+        className={clsx('max-h-[calc(100dvh-2rem)] w-full overflow-y-auto overscroll-contain rounded-2xl border border-line bg-deep p-5 shadow-2xl', wide ? 'sm:max-w-xl' : 'sm:max-w-md')}
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-bold text-white">{title}</h2>

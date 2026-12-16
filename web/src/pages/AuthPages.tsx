@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
-import { Eye, EyeOff, Lock, TrendingUp } from 'lucide-react'
+import { Eye, EyeOff, TrendingUp } from 'lucide-react'
 import { AuthError, registerUser, verifyUser } from '../lib/localAuth'
 import { fieldErrors, loginSchema, signupSchema } from '../lib/schemas'
 import { useAuth } from '../store/auth'
@@ -16,7 +16,7 @@ function AuthCard({ title, subtitle, children }: { title: string; subtitle: stri
           </span>
           <span className="text-2xl font-bold tracking-wider text-white">StockTrack</span>
         </div>
-        <div className="rounded-2xl border border-line bg-surface p-6">
+        <div className="rounded-2xl border border-line bg-deep p-6">
           <h1 className="text-lg font-bold text-white">{title}</h1>
           <p className="mb-5 text-sm text-muted">{subtitle}</p>
           {children}
@@ -104,7 +104,7 @@ export function LoginPage() {
           {busy ? 'Signing in…' : 'Sign in'}
         </Button>
         <p className="text-center text-sm text-muted">
-          New here? <Link to="/signup" className="font-semibold text-gain">Create an account</Link>
+          New here? <Link to="/signup" className="font-semibold text-white underline">Create an account</Link>
         </p>
       </form>
     </AuthCard>
@@ -156,7 +156,7 @@ export function SignupPage() {
           {busy ? 'Creating account…' : 'Create account'}
         </Button>
         <p className="text-center text-sm text-muted">
-          Have an account? <Link to="/login" className="font-semibold text-gain">Sign in</Link>
+          Have an account? <Link to="/login" className="font-semibold text-white underline">Sign in</Link>
         </p>
       </form>
     </AuthCard>

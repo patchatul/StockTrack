@@ -6,11 +6,14 @@
   --color-page: #050d06;
   --color-surface: #0a1a0c;
   --color-card: #0d2610;
+  /* Near-black green for boxes on the stock page */
+  --color-deep: #07110a;
   --color-line: #005810;
   --color-primary: #00881a;
   --color-primary-hover: #00a020;
-  --color-soft: #a5d6a7;
-  --color-muted: #6aaf72;
+  /* Text: white / grays (no green text except gains, buttons and tags) */
+  --color-soft: #d4d8d5;
+  --color-muted: #9ba39d;
   --color-gain: #69f0ae;
   --color-loss: #ff6b6b;
   --color-loss-bg: #3d0000;
@@ -28,11 +31,34 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
+:root {
+  color-scheme: dark;
+}
+/* Thin scrollbars: no track, just a white bar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.5) transparent;
+}
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.5);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.8);
+}
 .tnum {
   font-variant-numeric: tabular-nums;
 }
 input[type='date']::-webkit-calendar-picker-indicator {
-  filter: invert(0.7) sepia(1) hue-rotate(80deg);
+  filter: invert(0.8);
 }
 
 @keyframes flash-up {

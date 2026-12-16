@@ -77,7 +77,7 @@ export function AddHoldingModal() {
           </Field>
         </div>
         {current !== undefined && !avgPrice && (
-          <button type="button" onClick={() => setAvgPrice(current.toFixed(2))} className="-mt-2 self-start text-xs text-gain underline">
+          <button type="button" onClick={() => setAvgPrice(current.toFixed(2))} className="-mt-2 self-start text-xs text-white underline">
             Use current price ${current.toFixed(2)}
           </button>
         )}

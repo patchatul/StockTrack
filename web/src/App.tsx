@@ -27,7 +27,7 @@ export default function App() {
           <Route path="stock/:symbol" element={<TickerPage />} />
           <Route path="import" element={<ImportPage />} />
           <Route path="settings" element={<SettingsPage />} />
-          <Route path="*" element={<EmptyState title="Page not found" action={<Link to="/" className="text-gain underline">Go to portfolio</Link>} />} />
+          <Route path="*" element={<EmptyState title="Page not found" action={<Link to="/" className="text-white underline">Go to portfolio</Link>} />} />
         </Route>
       </Routes>
     </BrowserRouter>

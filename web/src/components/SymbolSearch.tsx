@@ -60,7 +60,7 @@ export function SymbolSearch({ id, value, onSelect, invalid, autoFocus }: { id: 
         className={clsx(inputClass, 'uppercase placeholder:normal-case')}
       />
       {open && results.length > 0 && !value && (
-        <ul id={listId} role="listbox" className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-2xl">
+        <ul id={listId} role="listbox" className="absolute z-10 mt-1 max-h-64 w-full overflow-y-auto rounded-lg border border-line bg-deep p-1 shadow-2xl">
           {results.map((s, i) => (
             <li
               key={s.symbol}

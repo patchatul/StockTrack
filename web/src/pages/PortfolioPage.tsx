@@ -13,7 +13,7 @@ import { Card, ErrorState, Money, PnL, SectionLabel, Skeleton } from '../compone
 
 function Stat({ label, children, loading }: { label: string; children: React.ReactNode; loading: boolean }) {
   return (
-    <div className="rounded-xl bg-card p-3">
+    <div className="rounded-xl border border-line/60 bg-deep p-3">
       <p className="text-[10px] uppercase tracking-widest text-muted">{label}</p>
       <div className="mt-1 text-base font-bold text-white sm:text-lg">{loading ? <Skeleton className="h-6 w-24" /> : children}</div>
     </div>
@@ -98,7 +98,7 @@ export function PortfolioPage() {
         </Stat>
       </div>
 
-      <Card className="h-[22rem] sm:h-[26rem]">
+      <Card chart className="h-[22rem] sm:h-[26rem]">
         <PortfolioChart series={series} loading={isLoading || barsLoading} />
       </Card>
 

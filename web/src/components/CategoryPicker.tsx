@@ -7,7 +7,7 @@ export function CategoryPicker({ value, onChange }: { value: string[]; onChange:
   if (!cats.length)
     return (
       <p className="text-xs text-muted">
-        No categories yet. <Link to="/settings" className="text-gain underline">Create one in Settings</Link>.
+        No categories yet. <Link to="/settings" className="text-white underline">Create one in Settings</Link>.
       </p>
     )
   return (
