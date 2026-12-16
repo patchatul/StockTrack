@@ -1,0 +1,50 @@
+@import 'tailwindcss';
+
+/* Design tokens taken from the Figma prototype (SPEC §1.4) */
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-page: #050d06;
+  --color-surface: #0a1a0c;
+  --color-card: #0d2610;
+  --color-line: #005810;
+  --color-primary: #00881a;
+  --color-primary-hover: #00a020;
+  --color-soft: #a5d6a7;
+  --color-muted: #6aaf72;
+  --color-gain: #69f0ae;
+  --color-loss: #ff6b6b;
+  --color-loss-bg: #3d0000;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  background: var(--color-page);
+  color: #fff;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+input[type='date']::-webkit-calendar-picker-indicator {
+  filter: invert(0.7) sepia(1) hue-rotate(80deg);
+}
+
+@keyframes flash-up {
+  from { background-color: rgb(105 240 174 / 0.28); }
+  to { background-color: transparent; }
+}
+@keyframes flash-down {
+  from { background-color: rgb(255 107 107 / 0.28); }
+  to { background-color: transparent; }
+}
+.flash-up { animation: flash-up 0.6s ease-out; }
+.flash-down { animation: flash-down 0.6s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .flash-up, .flash-down { animation: none; }
+}
