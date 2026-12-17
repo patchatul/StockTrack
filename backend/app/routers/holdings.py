@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Response
 from .. import serialize as S
 from ..db import db
 from ..errors import ApiError, not_found
+from ..market.service import resolve_security
 from ..schemas import AddHoldingIn, HoldingPatch
 
 router = APIRouter(tags=["holdings"])
@@ -76,7 +77,9 @@ async def add_holding(pid: UUID, body: AddHoldingIn, con: asyncpg.Connection = D
     if not await con.fetchval("select 1 from public.portfolios where id = $1", pid):
         raise not_found("Portfolio not found")
     if not await con.fetchval("select 1 from public.securities where symbol = $1", body.symbol):
-        raise ApiError(422, "unknown_symbol", "Unknown US ticker", "symbol")
+        # Not seen before: look it up (any US stock, ETF or fund) and save it.
+        if await resolve_security(body.symbol) is None:
+            raise ApiError(422, "unknown_symbol", "Unknown US ticker", "symbol")
     if body.shares > 0:
         check_not_future(body.date, "date")
     try:

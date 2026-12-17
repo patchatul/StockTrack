@@ -5,10 +5,13 @@ export const usePortfolios = () => useQuery({ queryKey: ['portfolios'], queryFn:
 export const useCategories = () => useQuery({ queryKey: ['categories'], queryFn: api.listCategories })
 export const useHoldings = (portfolioId: string | undefined) =>
   useQuery({ queryKey: ['holdings', portfolioId], queryFn: () => api.listHoldings(portfolioId!), enabled: !!portfolioId })
+// Daily closes only change once a day: refetch at most hourly.
 export const useBars = (symbol: string | undefined) =>
-  useQuery({ queryKey: ['bars', symbol], queryFn: () => api.getDailyBars(symbol!), enabled: !!symbol, staleTime: Infinity })
+  useQuery({ queryKey: ['bars', symbol], queryFn: () => api.getDailyBars(symbol!), enabled: !!symbol, staleTime: 60 * 60_000 })
 export const useBarsMany = (symbols: string[]) =>
-  useQueries({ queries: symbols.map((s) => ({ queryKey: ['bars', s], queryFn: () => api.getDailyBars(s), staleTime: Infinity })) })
+  useQueries({ queries: symbols.map((s) => ({ queryKey: ['bars', s], queryFn: () => api.getDailyBars(s), staleTime: 60 * 60_000 })) })
+export const useIntraday = (symbol: string | undefined, enabled: boolean) =>
+  useQuery({ queryKey: ['intraday', symbol], queryFn: () => api.getIntraday(symbol!), enabled: !!symbol && enabled, staleTime: 60_000, refetchInterval: 60_000 })
 export const useSecuritySearch = (q: string) =>
   useQuery({ queryKey: ['search', q], queryFn: () => api.searchSecurities(q), enabled: q.trim().length > 0, staleTime: 60_000 })
 export const useSecurity = (symbol: string | undefined) =>

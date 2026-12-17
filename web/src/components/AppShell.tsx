@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
+import { usingMockData } from '../api'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { marketStatus } from '../lib/dates'
 import { isSessionValid, useAuth } from '../store/auth'
@@ -10,19 +11,41 @@ import { BottomTabs } from './BottomTabs'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
 
-/** Live price loop. M5 replaces this with the /ws/quotes WebSocket. */
+/**
+ * Keeps prices fresh. Backend mode: polls real quotes every 10 min while the market is
+ * open (every hour otherwise) and only while the tab is visible. M5 swaps this for a WebSocket.
+ * Demo mode: moves simulated prices every 2 s.
+ */
 function useLiveQuotes(symbols: string[]) {
   const ensure = useQuotes((s) => s.ensure)
   const tick = useQuotes((s) => s.tick)
+  const refresh = useQuotes((s) => s.refresh)
   const simulateWhenClosed = useSettings((s) => s.simulateWhenClosed)
   const key = symbols.join(',')
-  useEffect(() => ensure(key ? key.split(",") : []), [key, ensure])
+  useEffect(() => ensure(key ? key.split(',') : []), [key, ensure])
   useEffect(() => {
-    const t = setInterval(() => {
-      if (document.visibilityState === 'visible' && (simulateWhenClosed || marketStatus() === 'open')) tick()
-    }, 2000)
-    return () => clearInterval(t)
-  }, [tick, simulateWhenClosed])
+    if (usingMockData) {
+      const t = setInterval(() => {
+        if (document.visibilityState === 'visible' && (simulateWhenClosed || marketStatus() === 'open')) tick()
+      }, 2000)
+      return () => clearInterval(t)
+    }
+    let timer: ReturnType<typeof setTimeout>
+    const loop = () => {
+      const open = marketStatus() === 'open'
+      timer = setTimeout(async () => {
+        if (document.visibilityState === 'visible') await refresh()
+        loop()
+      }, open ? 10 * 60_000 : 60 * 60_000)
+    }
+    loop()
+    const onVisible = () => document.visibilityState === 'visible' && refresh()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => {
+      clearTimeout(timer)
+      document.removeEventListener('visibilitychange', onVisible)
+    }
+  }, [tick, refresh, simulateWhenClosed])
 }
 
 export function AppShell() {

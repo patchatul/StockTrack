@@ -193,6 +193,10 @@ export function PerformanceChart({
       <div className="min-h-64 flex-1" role="img" aria-label={range === '1D' ? 'Intraday price chart' : 'My performance versus market price chart, percent since first buy'}>
         {loading ? (
           <Skeleton className="h-full" />
+        ) : range === '1D' && intraday.length === 0 ? (
+          <p className="flex h-full items-center justify-center px-6 text-center text-sm text-muted">
+            No intraday prices. Mutual funds and money market funds price once a day, after the market closes.
+          </p>
         ) : range === '1D' ? (
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={intraday} margin={{ top: 8, right: 4, bottom: 0, left: 4 }}>

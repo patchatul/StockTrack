@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     database_url: str
     allowed_origins: str = "http://localhost:5173,http://localhost:4173"
     rate_limit_per_minute: int = 300
+    # Free market-data keys (optional: Yahoo Finance is used as a backup without a key)
+    finnhub_api_key: str | None = None
+    tiingo_api_key: str | None = None
     enable_docs: bool = True
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -33,6 +36,11 @@ class Settings(BaseSettings):
     @classmethod
     def _empty_is_none(cls, v: str | None) -> str | None:
         return v or None
+
+    @field_validator("finnhub_api_key", "tiingo_api_key")
+    @classmethod
+    def _blank_none(cls, v: str | None) -> str | None:
+        return v.strip() or None if v else None
 
     @property
     def origins(self) -> list[str]:

@@ -5,3 +5,4 @@ pydantic==2.*
 pydantic-settings==2.*
 pyjwt[crypto]==2.*
 httpx==0.*
+tzdata

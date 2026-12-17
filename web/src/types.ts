@@ -65,6 +65,8 @@ export interface Quote {
   ts: number
   /** false for mutual funds / money market (one NAV per day) */
   live: boolean
+  /** For mutual funds: the date of the NAV (YYYY-MM-DD) */
+  asOf?: string
 }
 
 export const TAG_LABEL: Record<Tag, string> = { buy: 'Buy', hold: 'Hold', sell: 'Sell' }

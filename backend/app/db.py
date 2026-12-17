@@ -41,6 +41,17 @@ async def user_transaction(user: User) -> AsyncIterator[asyncpg.Connection]:
             yield con
 
 
+@asynccontextmanager
+async def admin_transaction() -> AsyncIterator[asyncpg.Connection]:
+    """Server-only writes to SHARED market data (securities, price_bars). Bypasses RLS,
+    so it must never be used for user data or with user-supplied SQL."""
+    if _pool is None:
+        raise RuntimeError("Database pool is not open")
+    async with _pool.acquire() as con:
+        async with con.transaction():
+            yield con
+
+
 async def db(user: User = Depends(current_user)) -> AsyncIterator[asyncpg.Connection]:
     """FastAPI dependency: an RLS-scoped connection for the signed-in user."""
     async with user_transaction(user) as con:

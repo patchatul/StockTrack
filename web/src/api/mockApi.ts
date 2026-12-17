@@ -2,7 +2,7 @@ import type { HoldingDetail, Security, Transaction } from '../types'
 import { findOversell } from '../lib/positions'
 import { fmtDate } from '../lib/dates'
 import { randomId } from '../lib/random'
-import { getDailyBars } from '../mock/marketSim'
+import { getDailyBars, initialQuote, intradaySeries } from '../mock/marketSim'
 import { buildSeed, emptyDb, type MockDB } from '../mock/seed'
 import { UNIVERSE, UNIVERSE_MAP } from '../mock/universe'
 import { ApiError, type Api, type TransactionInput } from './types'
@@ -215,5 +215,14 @@ export const mockApi: Api = {
   async getDailyBars(symbol) {
     await wait(80)
     return getDailyBars(symbol)
+  },
+  async getQuotes(symbols) {
+    await wait(40)
+    return symbols.filter((s) => UNIVERSE_MAP.has(s)).map(initialQuote)
+  },
+  async getIntraday(symbol) {
+    await wait(40)
+    const q = initialQuote(symbol)
+    return { prevClose: q.prevClose, points: intradaySeries(symbol, q.prevClose, q.price) }
   },
 }

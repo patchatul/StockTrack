@@ -2,10 +2,9 @@
  * Talks to the FastAPI backend (SPEC §8). Every request carries the user's Supabase
  * access token; the server checks it and Row Level Security limits it to their data.
  */
-import type { Bar, Category, HoldingDetail, Portfolio, Security, Transaction } from '../types'
+import type { Bar, Category, HoldingDetail, Portfolio, Quote, Security, Transaction } from '../types'
 import { supabase } from '../lib/supabase'
-import { getDailyBars } from '../mock/marketSim'
-import { ApiError, type Api } from './types'
+import { ApiError, type Api, type Intraday } from './types'
 
 const BASE = `${String(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}/api/v1`
 
@@ -64,8 +63,10 @@ export const httpApi: Api = {
       throw e
     }
   },
-  // Prices are still simulated until real market data arrives in M4.
-  getDailyBars: async (symbol): Promise<Bar[]> => getDailyBars(symbol),
+  // Real market data (M4): Finnhub / Tiingo / Yahoo via the backend.
+  getDailyBars: (symbol) => req<Bar[]>('GET', `/market/bars/${enc(symbol)}`),
+  getQuotes: (symbols) => (symbols.length ? req<Quote[]>('GET', `/market/quotes?symbols=${enc(symbols.join(','))}`) : Promise.resolve([])),
+  getIntraday: (symbol) => req<Intraday>('GET', `/market/intraday/${enc(symbol)}`),
 }
 
 /** Permanently deletes the signed-in account and all its data. */

@@ -1,4 +1,4 @@
-import type { Bar, Category, HoldingDetail, Portfolio, Security, Side, Tag, Transaction } from '../types'
+import type { Bar, Category, HoldingDetail, Portfolio, Quote, Security, Side, Tag, Transaction } from '../types'
 
 export class ApiError extends Error {
   constructor(message: string, public field?: string) {
@@ -60,4 +60,13 @@ export interface Api {
   searchSecurities(query: string): Promise<Security[]>
   getSecurity(symbol: string): Promise<Security | null>
   getDailyBars(symbol: string): Promise<Bar[]>
+  /** Latest price + previous close per symbol */
+  getQuotes(symbols: string[]): Promise<Quote[]>
+  /** Today's 5-minute prices for the 1D chart */
+  getIntraday(symbol: string): Promise<Intraday>
+}
+
+export interface Intraday {
+  prevClose: number | null
+  points: { time: string; price: number }[]
 }

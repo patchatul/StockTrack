@@ -31,5 +31,6 @@ cp .env.example .env    # then fill in DATABASE_URL (and SUPABASE_SECRET_KEY for
 | `GET/POST /portfolios/{id}/holdings`, `PATCH/DELETE /holdings/{id}` | Holdings (quick add = opening-balance trade) |
 | `POST /holdings/{id}/transactions`, `PATCH/DELETE /transactions/{id}` | Bought/Sold trades (oversell is rejected) |
 | `GET/POST /categories`, `PATCH/DELETE /categories/{id}` | Categories |
-| `GET /market/search?q=`, `GET /market/securities/{symbol}` | Ticker lookup |
+| `GET /market/search?q=`, `GET /market/securities/{symbol}` | US ticker search / lookup (any stock, ETF, fund) |
+| `GET /market/quotes?symbols=`, `/market/bars/{symbol}`, `/market/intraday/{symbol}` | Prices: Finnhub + Tiingo with keys, Yahoo backup; daily history cached in `price_bars` |
 | `GET /me`, `DELETE /me` | Account (delete needs `SUPABASE_SECRET_KEY`) |

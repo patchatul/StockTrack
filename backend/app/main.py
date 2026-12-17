@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 
 from .config import get_settings
 from .db import close_pool, open_pool
+from .market.providers import close_client
 from .errors import install_error_handlers
 from .routers import categories, holdings, market, me, portfolios, transactions
 
@@ -21,6 +22,7 @@ async def lifespan(_: FastAPI):
     await open_pool()
     yield
     await close_pool()
+    await close_client()
 
 
 app = FastAPI(

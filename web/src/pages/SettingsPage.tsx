@@ -296,7 +296,9 @@ export function SettingsPage() {
         <SectionLabel className="mb-1">Preferences</SectionLabel>
         <div className="divide-y divide-line/40">
           <Toggle label="Privacy mode" hint="Hide dollar amounts (percentages stay visible)" checked={settings.privacyMode} onChange={(v) => settings.set({ privacyMode: v })} />
-          <Toggle label="Demo: move prices when the market is closed" hint="Simulated prices only. Real quotes stop outside 9:30–4:00 ET." checked={settings.simulateWhenClosed} onChange={(v) => settings.set({ simulateWhenClosed: v })} />
+          {usingMockData && (
+            <Toggle label="Demo: move prices when the market is closed" hint="Simulated prices only. Real quotes stop outside 9:30–4:00 ET." checked={settings.simulateWhenClosed} onChange={(v) => settings.set({ simulateWhenClosed: v })} />
+          )}
         </div>
       </Card>
 

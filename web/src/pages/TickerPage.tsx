@@ -2,12 +2,11 @@ import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import clsx from 'clsx'
 import { ArrowLeft, Pencil, Plus, Target } from 'lucide-react'
-import { useBars, useCategories, useSecurity } from '../hooks/queries'
+import { useBars, useCategories, useIntraday, useSecurity } from '../hooks/queries'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { performanceSeries } from '../lib/positions'
 import { fmtDate, todayISO } from '../lib/dates'
 import { fmtPct, fmtShares } from '../lib/format'
-import { intradaySeries } from '../mock/marketSim'
 import { useQuotes } from '../store/quotes'
 import { useUi } from '../store/settings'
 import { PerformanceChart } from '../components/charts'
@@ -53,7 +52,14 @@ export function TickerPage() {
     () => (row && bars.data ? performanceSeries(row.holding.transactions, bars.data, quote ? { date: todayISO(), price: quote.price } : undefined) : { points: [], events: [] }),
     [row, bars.data, quote],
   )
-  const intraday = useMemo(() => (quote ? intradaySeries(symbol, quote.prevClose, quote.price) : []), [symbol, quote])
+  const isNavSym = security.data?.assetType === 'mutual_fund' || security.data?.assetType === 'money_market'
+  const intradayQ = useIntraday(symbol, !!security.data && !isNavSym)
+  const intraday = useMemo(() => {
+    const pts = intradayQ.data?.points ?? []
+    // Append the latest quote so the 1D line ends at the live price.
+    if (quote && pts.length && quote.live) return [...pts.slice(0, -1), { ...pts[pts.length - 1], price: quote.price }]
+    return pts
+  }, [intradayQ.data, quote])
 
   if (error) return <ErrorState error={error} />
   if (isLoading || security.isLoading)
@@ -101,7 +107,7 @@ export function TickerPage() {
                 <LivePrice value={price} className="text-xl font-bold text-white sm:text-3xl" />
                 <p className={clsx('tnum whitespace-nowrap text-[11px] font-semibold sm:text-sm', dayPct >= 0 ? 'text-gain' : 'text-loss')}>
                   {dayPct >= 0 ? '▲' : '▼'} {quote && <Money value={quote.price - quote.prevClose} signed />} ({fmtPct(dayPct)})
-                  <span className="hidden sm:inline"> {isNav ? `NAV as of ${fmtDate(bars.data?.at(-1)?.date ?? todayISO(), { month: 'short', day: 'numeric' })}` : 'today'}</span>
+                  <span className="hidden sm:inline"> {isNav ? `NAV as of ${fmtDate(quote?.asOf ?? bars.data?.at(-1)?.date ?? todayISO(), { month: 'short', day: 'numeric' })}` : 'today'}</span>
                 </p>
               </div>
               {row && (
