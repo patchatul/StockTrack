@@ -6,6 +6,7 @@ import { marketStatus } from '../lib/dates'
 import { isSessionValid, useAuth } from '../store/auth'
 import { useQuotes } from '../store/quotes'
 import { useSettings } from '../store/settings'
+import { useServer } from '../store/server'
 import { QuoteStream } from '../lib/quoteStream'
 import { useMarketStatus } from './MarketStatusPill'
 import { AddHoldingModal } from './AddHoldingModal'
@@ -75,6 +76,17 @@ function useQuoteStream(enabled: boolean) {
   }, [symbols, on])
 }
 
+function WakingBanner() {
+  const waking = useServer((s) => s.waking)
+  if (!waking) return null
+  return (
+    <div role="status" className="flex items-center justify-center gap-2 border-b border-line bg-deep px-3 py-1.5 text-xs text-soft">
+      <span className="size-1.5 animate-pulse rounded-full bg-[#ffb74d]" />
+      Waking up the server… Free hosting sleeps when idle, so this can take up to a minute.
+    </div>
+  )
+}
+
 export function AppShell() {
   const user = useAuth((s) => s.user)
   const ready = useAuth((s) => s.ready)
@@ -89,6 +101,7 @@ export function AppShell() {
   return (
     <div className="flex h-dvh flex-col">
       <TopBar totals={totals} portfolio={portfolio} portfolios={portfolios} />
+      <WakingBanner />
       <div className="flex min-h-0 flex-1">
         <Sidebar rows={rows} isLoading={isLoading} />
         {/* Bottom padding = height of the phone tab bar (plus the iPhone home-indicator area) */}

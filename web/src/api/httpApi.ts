@@ -5,6 +5,7 @@
 import type { Bar, Category, HoldingDetail, Portfolio, Quote, Security, Transaction } from '../types'
 import { supabase } from '../lib/supabase'
 import { ApiError, type Api, type Intraday } from './types'
+import { trackSlow } from '../store/server'
 
 const BASE = `${String(import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '')}/api/v1`
 
@@ -12,16 +13,30 @@ async function req<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string,
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
   if (!token) throw new ApiError('Your session has expired. Please sign in again.')
-  let res: Response
-  try {
-    res = await fetch(BASE + path, {
+  // Free hosting sleeps when idle: retry safe requests while the server wakes up (~30-60 s).
+  const retryable = method === 'GET' || method === 'DELETE'
+  const attempt = () =>
+    fetch(BASE + path, {
       method,
       headers: { Authorization: `Bearer ${token}`, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
     })
-  } catch {
-    throw new ApiError("Can't reach the StockTrack server. Is the backend running?")
-  }
+  const res = await trackSlow(
+    (async (): Promise<Response | null> => {
+      let last: Response | null = null
+      for (let i = 0; i < (retryable ? 5 : 1); i++) {
+        try {
+          last = await attempt()
+          if (!retryable || ![502, 503, 504].includes(last.status)) return last
+        } catch {
+          last = null
+        }
+        if (i < (retryable ? 4 : 0)) await new Promise((r) => setTimeout(r, 4000))
+      }
+      return last
+    })(),
+  )
+  if (!res) throw new ApiError("Can't reach the StockTrack server. It may be starting up, so please try again in a moment.")
   if (res.status === 204) return undefined as T
   const json = await res.json().catch(() => null)
   if (!res.ok) {
