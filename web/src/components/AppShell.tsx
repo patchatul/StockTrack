@@ -27,11 +27,13 @@ function useLiveQuotes(symbols: string[]) {
 
 export function AppShell() {
   const user = useAuth((s) => s.user)
+  const ready = useAuth((s) => s.ready)
   const loc = useLocation()
   const { rows, totals, portfolio, portfolios, isLoading } = usePortfolio()
   const symbols = useMemo(() => rows.map((r) => r.holding.symbol), [rows])
   useLiveQuotes(symbols)
 
+  if (!ready) return <div className="flex h-dvh items-center justify-center text-sm text-muted">Loading…</div>
   if (!isSessionValid(user)) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />
   return (
     <div className="flex h-dvh flex-col">

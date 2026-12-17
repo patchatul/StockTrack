@@ -26,3 +26,10 @@ export function gaussian(rand: () => number): number {
   while (v === 0) v = rand()
   return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v)
 }
+
+/** Random hex id (getRandomValues works on plain-http LAN addresses too). */
+export function randomId(bytes = 16): string {
+  const a = new Uint8Array(bytes)
+  crypto.getRandomValues(a)
+  return Array.from(a, (b) => b.toString(16).padStart(2, '0')).join('')
+}

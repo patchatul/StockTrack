@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import '@fontsource-variable/inter' // self-hosted: no requests to third-party font servers
 import App from './App'
 import { setMockUser } from './api/mockApi'
-import { isSessionValid, useAuth } from './store/auth'
+import { initAuth, isSessionValid, useAuth } from './store/auth'
 import './index.css'
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false, retry: 1 } } })
@@ -16,6 +16,7 @@ const syncUser = () => {
   setMockUser(isSessionValid(u) ? u.userId : null)
   queryClient.clear()
 }
+initAuth()
 syncUser()
 let lastId = useAuth.getState().user?.userId
 useAuth.subscribe((s) => {

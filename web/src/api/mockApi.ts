@@ -1,7 +1,7 @@
 import type { HoldingDetail, Security, Transaction } from '../types'
 import { findOversell } from '../lib/positions'
 import { fmtDate } from '../lib/dates'
-import { randomId } from '../lib/localAuth'
+import { randomId } from '../lib/random'
 import { getDailyBars } from '../mock/marketSim'
 import { buildSeed, emptyDb, type MockDB } from '../mock/seed'
 import { UNIVERSE, UNIVERSE_MAP } from '../mock/universe'

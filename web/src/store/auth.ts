@@ -1,40 +1,44 @@
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
-import { SESSION_DAYS } from '../lib/localAuth'
+import type { Session as SbSession } from '@supabase/supabase-js'
+import { supabase } from '../lib/supabase'
 
 /**
- * The signed-in session. Holds only the account id, email and an expiry:
- * never the password or its hash. Passwords are checked in lib/localAuth.ts.
+ * Signed-in user, mirrored from Supabase Auth. Supabase stores and refreshes
+ * the tokens itself; this store never sees or keeps the password.
  */
 export interface Session {
   userId: string
   email: string
-  expiresAt: number
 }
 
 interface AuthState {
   user: Session | null
-  signIn: (u: { id: string; email: string }) => void
-  signOut: () => void
+  /** false until Supabase has told us whether there is a session */
+  ready: boolean
+  /** true after opening a password-reset link */
+  recovery: boolean
+  signOut: () => Promise<void>
 }
 
-export const useAuth = create<AuthState>()(
-  persist(
-    (set) => ({
-      user: null,
-      signIn: (u) => set({ user: { userId: u.id, email: u.email, expiresAt: Date.now() + SESSION_DAYS * 86_400_000 } }),
-      signOut: () => set({ user: null }),
-    }),
-    {
-      name: 'stocktrack:session',
-      version: 2,
-      partialize: (s) => ({ user: s.user }),
-      migrate: () => ({ user: null }), // drop old demo sessions
-      onRehydrateStorage: () => (state) => {
-        if (state?.user && state.user.expiresAt < Date.now()) state.signOut()
-      },
-    },
-  ),
-)
+export const useAuth = create<AuthState>()(() => ({
+  user: null,
+  ready: false,
+  recovery: false,
+  signOut: async () => {
+    await supabase.auth.signOut()
+  },
+}))
 
-export const isSessionValid = (u: Session | null): u is Session => !!u && u.expiresAt > Date.now()
+const fromSession = (s: SbSession | null): Session | null => (s ? { userId: s.user.id, email: s.user.email ?? '' } : null)
+
+let started = false
+export function initAuth() {
+  if (started) return
+  started = true
+  supabase.auth.getSession().then(({ data }) => useAuth.setState({ user: fromSession(data.session), ready: true }))
+  supabase.auth.onAuthStateChange((event, session) => {
+    useAuth.setState({ user: fromSession(session), ready: true, ...(event === 'PASSWORD_RECOVERY' ? { recovery: true } : {}) })
+  })
+}
+
+export const isSessionValid = (u: Session | null): u is Session => !!u

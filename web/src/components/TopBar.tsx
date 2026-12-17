@@ -39,8 +39,8 @@ function AvatarMenu() {
           </Link>
           <button
             role="menuitem"
-            onClick={() => {
-              signOut()
+            onClick={async () => {
+              await signOut()
               nav('/login')
             }}
             className="flex w-full items-center gap-2 rounded-md px-2.5 py-2 text-sm text-soft hover:bg-card hover:text-white"

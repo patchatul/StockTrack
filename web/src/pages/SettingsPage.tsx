@@ -3,8 +3,8 @@ import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, LogOut, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { resetMockData } from '../api/mockApi'
-import { AuthError, changePassword, deleteAccount } from '../lib/localAuth'
-import { PasswordInput } from './AuthPages'
+import { supabase } from '../lib/supabase'
+import { PasswordInput, authMessage } from './AuthPages'
 import { useCategories, useCategoryMutations, usePortfolioMutations, usePortfolios } from '../hooks/queries'
 import { useAuth } from '../store/auth'
 import { useSettings } from '../store/settings'
@@ -67,13 +67,18 @@ function ChangePasswordForm({ email }: { email: string }) {
         if (v.next !== v.confirm) return setMsg({ ok: false, text: 'New passwords do not match.' })
         setBusy(true)
         try {
-          await changePassword(email, v.current, v.next)
+          // Confirm the current password first (this also makes the session "recent",
+          // which Supabase's Secure password change setting requires).
+          const check = await supabase.auth.signInWithPassword({ email, password: v.current })
+          if (check.error) throw new Error(check.error.code === 'invalid_credentials' ? 'Current password is incorrect.' : authMessage(check.error))
+          const { error } = await supabase.auth.updateUser({ password: v.next })
+          if (error) throw new Error(authMessage(error))
           setV({ current: '', next: '', confirm: '' })
           setOpen(false)
           setMsg({ ok: true, text: 'Password changed.' })
         } catch (err) {
           setV((s) => ({ ...s, current: '' }))
-          setMsg({ ok: false, text: err instanceof AuthError ? err.message : 'Could not change password.' })
+          setMsg({ ok: false, text: err instanceof Error ? err.message : 'Could not change password.' })
         } finally {
           setBusy(false)
         }
@@ -92,44 +97,19 @@ function ChangePasswordForm({ email }: { email: string }) {
   )
 }
 
-function DeleteAccount({ email, onDeleted }: { email: string; onDeleted: () => void }) {
+/** Deleting a Supabase user needs the server's secret key, so it arrives with the backend (M3). */
+function DeleteAccount() {
   const [open, setOpen] = useState(false)
-  const [pw, setPw] = useState('')
-  const [err, setErr] = useState('')
-  const [busy, setBusy] = useState(false)
-  if (!open)
-    return (
-      <Button variant="ghost" className="mt-1 px-0 text-xs text-loss hover:text-loss" onClick={() => setOpen(true)}>
-        Delete account
-      </Button>
-    )
-  return (
-    <form
-      method="post"
-      noValidate
-      className="mt-4 flex flex-col gap-3 rounded-xl border border-[#7a1a1a] bg-[#1a0000] p-4"
-      onSubmit={async (e) => {
-        e.preventDefault()
-        setBusy(true)
-        try {
-          await deleteAccount(email, pw)
-          onDeleted()
-        } catch (x) {
-          setPw('')
-          setErr(x instanceof AuthError ? x.message : 'Could not delete account.')
-        } finally {
-          setBusy(false)
-        }
-      }}
-    >
-      <p className="text-sm text-soft">This permanently deletes your account and all its portfolio data from this device. Enter your password to confirm.</p>
-      <input type="email" autoComplete="username" value={email} readOnly hidden />
-      <Field label="Password" error={err}>{(id) => <PasswordInput id={id} autoComplete="current-password" value={pw} onChange={setPw} invalid={!!err} autoFocus />}</Field>
-      <div className="flex gap-2">
-        <Button type="submit" variant="danger" disabled={busy || !pw}>{busy ? 'Deleting…' : 'Delete my account'}</Button>
-        <Button type="button" variant="ghost" onClick={() => { setOpen(false); setPw(''); setErr('') }}>Cancel</Button>
-      </div>
-    </form>
+  return open ? (
+    <div className="mt-4 rounded-xl border border-[#7a1a1a] bg-[#1a0000] p-4 text-sm text-soft">
+      <p>Deleting an account needs the secure backend, which arrives in the next milestone.</p>
+      <p className="mt-2 text-xs text-muted">Until then you can delete it in Supabase → Authentication → Users. That also removes all its portfolio data.</p>
+      <Button variant="ghost" className="mt-2 px-0 text-xs" onClick={() => setOpen(false)}>Close</Button>
+    </div>
+  ) : (
+    <Button variant="ghost" className="mt-1 px-0 text-xs text-loss hover:text-loss" onClick={() => setOpen(true)}>
+      Delete account
+    </Button>
   )
 }
 
@@ -168,14 +148,14 @@ export function SettingsPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm text-white">{user?.email}</p>
-            <p className="text-xs text-muted">Stored only on this device. Your password is kept as a salted one-way hash, never in plain text.</p>
+            <p className="text-xs text-muted">Signed in with Supabase. Your password is stored by Supabase as a one-way hash; this app never keeps it.</p>
           </div>
-          <Button variant="outline" className="shrink-0 whitespace-nowrap" onClick={() => { signOut(); nav("/login") }}>
+          <Button variant="outline" className="shrink-0 whitespace-nowrap" onClick={async () => { await signOut(); nav("/login") }}>
             <LogOut size={14} /> Sign out
           </Button>
         </div>
         <ChangePasswordForm email={user?.email ?? ''} />
-        <DeleteAccount email={user?.email ?? ''} onDeleted={() => { signOut(); nav('/signup') }} />
+        <DeleteAccount />
       </Card>
 
       <Card>
