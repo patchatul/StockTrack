@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { usingMockData } from '../api'
 import { usePortfolio } from '../hooks/usePortfolio'
@@ -6,6 +6,8 @@ import { marketStatus } from '../lib/dates'
 import { isSessionValid, useAuth } from '../store/auth'
 import { useQuotes } from '../store/quotes'
 import { useSettings } from '../store/settings'
+import { QuoteStream } from '../lib/quoteStream'
+import { useMarketStatus } from './MarketStatusPill'
 import { AddHoldingModal } from './AddHoldingModal'
 import { BottomTabs } from './BottomTabs'
 import { Sidebar } from './Sidebar'
@@ -48,6 +50,31 @@ function useLiveQuotes(symbols: string[]) {
   }, [tick, refresh, simulateWhenClosed])
 }
 
+/**
+ * Live streaming (M5): while the market is open and the setting is on, prices arrive
+ * over a WebSocket within about a second. Polling above stays on as a safety net.
+ */
+function useQuoteStream(enabled: boolean) {
+  const status = useMarketStatus()
+  const liveStreaming = useSettings((s) => s.liveStreaming)
+  const symbols = useQuotes((s) => Object.keys(s.quotes).filter((k) => s.quotes[k].live).sort().join(','))
+  const stream = useRef<QuoteStream | null>(null)
+  const on = enabled && !usingMockData && liveStreaming && status === 'open'
+  useEffect(() => {
+    if (!on) return
+    const s = new QuoteStream(useQuotes.getState().applyTicks, useQuotes.getState().setStreamStatus)
+    stream.current = s
+    s.start()
+    return () => {
+      s.stop()
+      stream.current = null
+    }
+  }, [on])
+  useEffect(() => {
+    stream.current?.setSymbols(symbols ? symbols.split(',') : [])
+  }, [symbols, on])
+}
+
 export function AppShell() {
   const user = useAuth((s) => s.user)
   const ready = useAuth((s) => s.ready)
@@ -55,6 +82,7 @@ export function AppShell() {
   const { rows, totals, portfolio, portfolios, isLoading } = usePortfolio()
   const symbols = useMemo(() => rows.map((r) => r.holding.symbol), [rows])
   useLiveQuotes(symbols)
+  useQuoteStream(isSessionValid(user))
 
   if (!ready) return <div className="flex h-dvh items-center justify-center text-sm text-muted">Loading…</div>
   if (!isSessionValid(user)) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}`} replace />

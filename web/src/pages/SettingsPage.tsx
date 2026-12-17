@@ -295,6 +295,14 @@ export function SettingsPage() {
       <Card>
         <SectionLabel className="mb-1">Preferences</SectionLabel>
         <div className="divide-y divide-line/40">
+          {!usingMockData && (
+            <Toggle
+              label="Live price streaming"
+              hint="While the market is open, prices update within seconds. Off: prices refresh every 10 minutes."
+              checked={settings.liveStreaming}
+              onChange={(v) => settings.set({ liveStreaming: v })}
+            />
+          )}
           <Toggle label="Privacy mode" hint="Hide dollar amounts (percentages stay visible)" checked={settings.privacyMode} onChange={(v) => settings.set({ privacyMode: v })} />
           {usingMockData && (
             <Toggle label="Demo: move prices when the market is closed" hint="Simulated prices only. Real quotes stop outside 9:30–4:00 ET." checked={settings.simulateWhenClosed} onChange={(v) => settings.set({ simulateWhenClosed: v })} />

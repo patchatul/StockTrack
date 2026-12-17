@@ -15,7 +15,7 @@ const cspFor = (supabaseUrl: string, apiUrl: string) =>
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
-    `connect-src 'self' ${supabaseUrl} ${apiUrl}`.replace(/\s+/g, ' ').trim(),
+    `connect-src 'self' ${supabaseUrl} ${apiUrl} ${apiUrl.replace(/^http/, 'ws')}`.replace(/\s+/g, ' ').trim(),
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

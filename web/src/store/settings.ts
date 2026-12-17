@@ -13,6 +13,8 @@ interface SettingsState {
   categoryFilter: string | null
   privacyMode: boolean
   simulateWhenClosed: boolean
+  /** Stream live prices over WebSocket while the market is open */
+  liveStreaming: boolean
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void
 }
 
@@ -25,6 +27,7 @@ export const useSettings = create<SettingsState>()(
       categoryFilter: null,
       privacyMode: false,
       simulateWhenClosed: true,
+      liveStreaming: true,
       set: (patch) => set(patch),
     }),
     { name: 'stocktrack:settings' },

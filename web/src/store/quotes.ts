@@ -2,6 +2,7 @@ import { create } from 'zustand'
 import type { Quote } from '../types'
 import { api, usingMockData } from '../api'
 import { initialQuote, nextTick } from '../mock/marketSim'
+import type { StreamStatus, Tick } from '../lib/quoteStream'
 
 /**
  * Latest price per symbol.
@@ -16,6 +17,10 @@ interface QuoteState {
   refresh: () => Promise<void>
   /** Demo mode only: move simulated prices. */
   tick: () => void
+  /** Live trades from the WebSocket stream (price only; previous close stays). */
+  applyTicks: (ticks: Tick[]) => void
+  streamStatus: StreamStatus
+  setStreamStatus: (s: StreamStatus) => void
 }
 
 const pending = new Set<string>()
@@ -56,4 +61,19 @@ export const useQuotes = create<QuoteState>()((set, get) => ({
     for (const [s, q] of Object.entries(get().quotes)) next[s] = q.live && Math.random() < 0.45 ? nextTick(q) : q
     set({ quotes: next })
   },
+  applyTicks: (ticks) => {
+    const cur = get().quotes
+    let changed = false
+    const next = { ...cur }
+    for (const t of ticks) {
+      const q = cur[t.symbol]
+      if (q && t.price > 0 && t.ts >= (q.ts ?? 0) - 60_000 && t.price !== q.price) {
+        next[t.symbol] = { ...q, price: t.price, ts: t.ts }
+        changed = true
+      }
+    }
+    if (changed) set({ quotes: next })
+  },
+  streamStatus: 'off',
+  setStreamStatus: (s) => set({ streamStatus: s }),
 }))

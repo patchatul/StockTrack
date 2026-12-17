@@ -10,8 +10,9 @@ from fastapi.responses import JSONResponse
 from .config import get_settings
 from .db import close_pool, open_pool
 from .market.providers import close_client
+from .market.stream import hub
 from .errors import install_error_handlers
-from .routers import categories, holdings, market, me, portfolios, transactions
+from .routers import categories, holdings, market, me, portfolios, stream, transactions
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
@@ -20,7 +21,9 @@ settings = get_settings()
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     await open_pool()
+    hub.start()
     yield
+    await hub.stop()
     await close_pool()
     await close_client()
 
@@ -72,5 +75,5 @@ async def health():
     return {"ok": True}
 
 
-for r in (portfolios.router, holdings.router, transactions.router, categories.router, market.router, me.router):
+for r in (portfolios.router, holdings.router, transactions.router, categories.router, market.router, me.router, stream.router):
     app.include_router(r, prefix="/api/v1")

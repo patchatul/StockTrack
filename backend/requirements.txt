@@ -6,3 +6,4 @@ pydantic-settings==2.*
 pyjwt[crypto]==2.*
 httpx==0.*
 tzdata
+websockets==17.*
