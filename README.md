@@ -2,6 +2,8 @@
 
 A personal stock-portfolio tracker for web and mobile. Track US stocks, ETFs and mutual funds with real market prices, buy/sell history, and charts that compare personal returns with the market.
 
+Live: https://stocktrack-web.onrender.com 
+
 <img src="doc/newLogInPage.png" alt="StockTrack dashboard" width="800">
 
 Design prototype (mock data): [Figma](https://deep-dress-20663150.figma.site/)
@@ -129,6 +131,33 @@ cd backend && .venv\Scripts\python -m pytest # positions, auth, API, market help
 - The backend restricts which origins may call it, rate-limits requests, and never returns database error details.
 - The production build sets a strict Content Security Policy.
 - Statement PDFs are read in the browser and never uploaded. Only the last 4 digits of the account number are shown.
+
+## Future features
+- Portfolio vs benchmark: compare your P&L with the same money invested in SPY, QQQ or VTI.
+- Watchlist: follow tickers you don't own, with live prices, a price chart and a Watch button.
+- Price alerts: for example "AAPL above $200" or "±5% today". The backend checks them, and they show in the app and by email.
+- Push notifications: alerts on your phone. They work once the app is installed to your home screen
+- Allocation donut charts: by type, category, sector, and how concentrated you are in single stocks.
+- Targets and notes: a "distance to target price" badge on each holding, and a timeline of your notes.
+- Saved import history: keep PDF imports in the database so you can see and undo past imports at any time, not just right after importing.
+- Light theme.
+Deeper Tracking:
+- Dividends: income history, dividend yield, yield on cost, an income calendar, and reinvestments shown properly.
+- Stock splits: adjust share counts and average cost automatically, so charts don't jump.
+- Tax report: realized gains split into short and long term, with FIFO or specific-lot cost tracking.
+- Cash balance for each portfolio, including money-market funds as cash.
+- Better return measures: time-weighted vs money-weighted return (TWR/IRR) for the whole portfolio.
+- Fundamentals card: P/E, market cap, 52-week range, beta.
+- News and earnings calendar for the stocks you hold.
+- Statement import for other brokers: Schwab, Vanguard and Robinhood PDFs and CSVs, using the same review screen.
+- Tune the Fidelity reader with your real (redacted) statements.
+- Broker sync: connect Fidelity read-only through SnapTrade or Plaid, so entering trades by hand becomes unnecessary.
+- Home-screen widgets: portfolio value and day change, plus an Apple Watch / Wear OS glance.
+- AI weekly summary: what moved and why, with risk and concentration warnings.
+- Read-only share link for a partner or financial advisor.
+- Goals: for example "$100k by 2030", with a projection.
+- Nightly job: save daily portfolio snapshots, top up price history, and keep the free Supabase project from pausing.
+- US market holiday calendar, so holidays aren't treated as trading days.
 
 
 ## Disclaimer
