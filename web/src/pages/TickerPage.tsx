@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import clsx from 'clsx'
-import { ArrowLeft, Pencil, Plus, Target } from 'lucide-react'
-import { useBars, useCategories, useIntraday, useSecurity } from '../hooks/queries'
+import { ArrowLeft, Pencil, Plus, Target, Trash2 } from 'lucide-react'
+import { useBars, useCategories, useHoldingMutations, useIntraday, useSecurity } from '../hooks/queries'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { performanceSeries } from '../lib/positions'
 import { fmtDate, todayISO } from '../lib/dates'
@@ -45,6 +45,7 @@ export function TickerPage() {
   const quote = useQuotes((s) => s.quotes[symbol])
   const openAdd = useUi((s) => s.openAdd)
   const [editOpen, setEditOpen] = useState(false)
+  const { remove: removeHolding } = useHoldingMutations()
 
   useEffect(() => ensure([symbol]), [symbol, ensure])
 
@@ -150,6 +151,23 @@ export function TickerPage() {
             <Card chart className="h-96 sm:h-112">
               <PerformanceChart points={perf.points} events={perf.events} intraday={intraday} prevClose={quote?.prevClose ?? price} loading={bars.isLoading} />
             </Card>
+            {row.holding.transactions.length === 0 && (
+              <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#7a5a00] bg-[#1f1800] p-4">
+                <p className="text-sm text-[#ffd27a]">
+                  <b>{sec.symbol}</b> has no trades, so you own 0 shares. Add a trade in Investment History, or remove it from your portfolio.
+                </p>
+                <Button
+                  variant="danger"
+                  disabled={removeHolding.isPending}
+                  onClick={async () => {
+                    await removeHolding.mutateAsync(row.holding.id)
+                    navigate('/')
+                  }}
+                >
+                  <Trash2 size={14} /> Remove {sec.symbol}
+                </Button>
+              </div>
+            )}
             {row.holding.notes && (
               <Card>
                 <SectionLabel className="mb-2">Notes</SectionLabel>

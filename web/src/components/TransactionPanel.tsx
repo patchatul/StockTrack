@@ -1,14 +1,15 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import clsx from 'clsx'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import type { HoldingDetail, Side, Transaction } from '../types'
 import { ApiError } from '../api'
-import { useTransactionMutations } from '../hooks/queries'
+import { useHoldingMutations, useTransactionMutations } from '../hooks/queries'
 import { fmtDate, todayISO } from '../lib/dates'
 import { fmtShares } from '../lib/format'
 import { sortTxns } from '../lib/positions'
 import { fieldErrors, tradeSchema } from '../lib/schemas'
-import { Button, ConfirmDialog, Field, IconButton, Money, Segmented, TextInput } from './ui'
+import { Button, ConfirmDialog, Field, IconButton, Modal, Money, Segmented, TextInput } from './ui'
 
 function TradeForm({ holding, editing, defaultPrice, onDone }: { holding: HoldingDetail; editing: Transaction | null; defaultPrice: number; onDone: () => void }) {
   const { add, update } = useTransactionMutations()
@@ -82,6 +83,8 @@ function TradeForm({ holding, editing, defaultPrice, onDone }: { holding: Holdin
 /** Prototype "Investment History" + "New Entry", with edit and delete. */
 export function TransactionPanel({ holding, currentPrice }: { holding: HoldingDetail; currentPrice: number }) {
   const { remove } = useTransactionMutations()
+  const { remove: removeHolding } = useHoldingMutations()
+  const nav = useNavigate()
   const [mode, setMode] = useState<'idle' | 'new' | Transaction>('idle')
   const [toDelete, setToDelete] = useState<Transaction | null>(null)
   const [delError, setDelError] = useState('')
@@ -127,22 +130,57 @@ export function TransactionPanel({ holding, currentPrice }: { holding: HoldingDe
           ))}
         </ul>
       )}
-      <ConfirmDialog
-        open={!!toDelete}
-        title="Delete this trade?"
-        body={toDelete && <>{toDelete.side === 'buy' ? 'Bought' : 'Sold'} {fmtShares(toDelete.shares)} shares on {fmtDate(toDelete.tradeDate)}. Your average cost and P&L will be recalculated.</>}
-        confirmLabel="Delete trade"
-        busy={remove.isPending}
-        onCancel={() => setToDelete(null)}
-        onConfirm={async () => {
-          try {
-            await remove.mutateAsync(toDelete!.id)
-          } catch (e) {
-            setDelError(e instanceof Error ? e.message : 'Could not delete')
-          }
-          setToDelete(null)
-        }}
-      />
+      {/* Deleting a stock's only trade deletes the stock itself (from the app and Supabase). */}
+      {toDelete && holding.transactions.length === 1 ? (
+        <Modal open onClose={() => setToDelete(null)} title={`Delete ${holding.symbol}?`}>
+          <div className="flex flex-col gap-2 text-sm text-soft">
+            <p>
+              This is the only trade for <b className="text-white">{holding.symbol}</b> ({toDelete.side === 'buy' ? 'Bought' : 'Sold'} {fmtShares(toDelete.shares)} shares on {fmtDate(toDelete.tradeDate)}).
+            </p>
+            <p className="rounded-lg border border-[#7a1a1a] bg-[#1a0000] p-3 text-loss">
+              Deleting it will also remove <b>{holding.symbol}</b> from your portfolio, including its tag, categories and notes. This can't be undone.
+            </p>
+          </div>
+          <div className="mt-5 flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => setToDelete(null)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={removeHolding.isPending}
+              onClick={async () => {
+                try {
+                  await removeHolding.mutateAsync(holding.id)
+                  setToDelete(null)
+                  nav('/')
+                } catch (e) {
+                  setDelError(e instanceof Error ? e.message : 'Could not delete')
+                  setToDelete(null)
+                }
+              }}
+            >
+              <Trash2 size={14} /> {removeHolding.isPending ? 'Deleting…' : `Delete ${holding.symbol}`}
+            </Button>
+          </div>
+        </Modal>
+      ) : (
+        <ConfirmDialog
+          open={!!toDelete}
+          title="Delete this trade?"
+          body={toDelete && <>{toDelete.side === 'buy' ? 'Bought' : 'Sold'} {fmtShares(toDelete.shares)} shares on {fmtDate(toDelete.tradeDate)}. Your average cost and P&L will be recalculated.</>}
+          confirmLabel="Delete trade"
+          busy={remove.isPending}
+          onCancel={() => setToDelete(null)}
+          onConfirm={async () => {
+            try {
+              await remove.mutateAsync(toDelete!.id)
+            } catch (e) {
+              setDelError(e instanceof Error ? e.message : 'Could not delete')
+            }
+            setToDelete(null)
+          }}
+        />
+      )}
     </div>
   )
 }
