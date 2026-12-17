@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Check, LogOut, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { resetMockData } from '../api/mockApi'
+import { usingMockData } from '../api'
+import { deleteMyAccount } from '../api/httpApi'
 import { supabase } from '../lib/supabase'
 import { PasswordInput, authMessage } from './AuthPages'
 import { useCategories, useCategoryMutations, usePortfolioMutations, usePortfolios } from '../hooks/queries'
@@ -97,19 +99,55 @@ function ChangePasswordForm({ email }: { email: string }) {
   )
 }
 
-/** Deleting a Supabase user needs the server's secret key, so it arrives with the backend (M3). */
-function DeleteAccount() {
+function DeleteAccount({ email, onDeleted }: { email: string; onDeleted: () => void }) {
   const [open, setOpen] = useState(false)
-  return open ? (
-    <div className="mt-4 rounded-xl border border-[#7a1a1a] bg-[#1a0000] p-4 text-sm text-soft">
-      <p>Deleting an account needs the secure backend, which arrives in the next milestone.</p>
-      <p className="mt-2 text-xs text-muted">Until then you can delete it in Supabase → Authentication → Users. That also removes all its portfolio data.</p>
-      <Button variant="ghost" className="mt-2 px-0 text-xs" onClick={() => setOpen(false)}>Close</Button>
-    </div>
-  ) : (
-    <Button variant="ghost" className="mt-1 px-0 text-xs text-loss hover:text-loss" onClick={() => setOpen(true)}>
-      Delete account
-    </Button>
+  const [pw, setPw] = useState('')
+  const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
+  if (!open)
+    return (
+      <Button variant="ghost" className="mt-1 px-0 text-xs text-loss hover:text-loss" onClick={() => setOpen(true)}>
+        Delete account
+      </Button>
+    )
+  if (usingMockData)
+    return (
+      <div className="mt-4 rounded-xl border border-[#7a1a1a] bg-[#1a0000] p-4 text-sm text-soft">
+        <p>Deleting an account needs the backend. Set VITE_API_URL and run it, or delete the user in Supabase → Authentication → Users.</p>
+        <Button variant="ghost" className="mt-2 px-0 text-xs" onClick={() => setOpen(false)}>Close</Button>
+      </div>
+    )
+  return (
+    <form
+      method="post"
+      noValidate
+      className="mt-4 flex flex-col gap-3 rounded-xl border border-[#7a1a1a] bg-[#1a0000] p-4"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        setBusy(true)
+        setErr('')
+        try {
+          // Re-check the password before doing something permanent.
+          const check = await supabase.auth.signInWithPassword({ email, password: pw })
+          if (check.error) throw new Error(check.error.code === 'invalid_credentials' ? 'Password is incorrect.' : authMessage(check.error))
+          await deleteMyAccount()
+          onDeleted()
+        } catch (x) {
+          setPw('')
+          setErr(x instanceof Error ? x.message : 'Could not delete account.')
+        } finally {
+          setBusy(false)
+        }
+      }}
+    >
+      <p className="text-sm text-soft">This permanently deletes your account and all its portfolios, stocks and trades. Enter your password to confirm.</p>
+      <input type="email" autoComplete="username" value={email} readOnly hidden />
+      <Field label="Password" error={err}>{(id) => <PasswordInput id={id} autoComplete="current-password" value={pw} onChange={setPw} invalid={!!err} autoFocus />}</Field>
+      <div className="flex gap-2">
+        <Button type="submit" variant="danger" disabled={busy || !pw}>{busy ? 'Deleting…' : 'Delete my account'}</Button>
+        <Button type="button" variant="ghost" onClick={() => { setOpen(false); setPw(''); setErr('') }}>Cancel</Button>
+      </div>
+    </form>
   )
 }
 
@@ -155,7 +193,7 @@ export function SettingsPage() {
           </Button>
         </div>
         <ChangePasswordForm email={user?.email ?? ''} />
-        <DeleteAccount />
+        <DeleteAccount email={user?.email ?? ''} onDeleted={async () => { await signOut(); nav('/signup') }} />
       </Card>
 
       <Card>
@@ -262,6 +300,7 @@ export function SettingsPage() {
         </div>
       </Card>
 
+      {usingMockData && (
       <Card>
         <SectionLabel className="mb-2">Your data</SectionLabel>
         <p className="mb-3 text-sm text-muted">Saved in this browser for this account only, until the backend is connected. Start empty to enter your real holdings, or reload the prototype's sample portfolio.</p>
@@ -289,6 +328,7 @@ export function SettingsPage() {
           ))}
         </div>
       </Card>
+      )}
 
       <ConfirmDialog
         open={!!confirm}

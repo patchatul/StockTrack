@@ -8,14 +8,14 @@ import { VitePWA } from 'vite-plugin-pwa'
  * and the page can only talk to itself and Supabase. Not applied in dev because Vite's
  * hot reload needs inline scripts. Add the FastAPI backend's origin to connect-src in M3.
  */
-const cspFor = (supabaseUrl: string) =>
+const cspFor = (supabaseUrl: string, apiUrl: string) =>
   [
     "default-src 'self'",
     "script-src 'self'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
-    `connect-src 'self' ${supabaseUrl}`.trim(),
+    `connect-src 'self' ${supabaseUrl} ${apiUrl}`.replace(/\s+/g, ' ').trim(),
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",
@@ -23,10 +23,10 @@ const cspFor = (supabaseUrl: string) =>
     "form-action 'self'",
   ].join('; ')
 
-const cspPlugin = (supabaseUrl: string) => ({
+const cspPlugin = (supabaseUrl: string, apiUrl: string) => ({
   name: 'csp-meta',
   apply: 'build' as const,
-  transformIndexHtml: (html: string) => html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${cspFor(supabaseUrl)}" />`),
+  transformIndexHtml: (html: string) => html.replace('<head>', `<head>\n    <meta http-equiv="Content-Security-Policy" content="${cspFor(supabaseUrl, apiUrl)}" />`),
 })
 
 export default defineConfig(({ mode }) => {
@@ -35,7 +35,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      cspPlugin(env.VITE_SUPABASE_URL ?? ''),
+      cspPlugin(env.VITE_SUPABASE_URL ?? '', env.VITE_API_URL ?? ''),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['icon.svg', 'apple-touch-icon.png'],
