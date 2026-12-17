@@ -200,6 +200,27 @@ export const mockApi: Api = {
     save()
   },
 
+  async listWatchlist() {
+    await wait()
+    return (D().watchlist ?? []).map((w) => ({ ...w, security: toSecurity(w.symbol) }))
+  },
+  async addToWatchlist(symbol) {
+    await wait()
+    const s = symbol.trim().toUpperCase()
+    if (!UNIVERSE_MAP.has(s)) throw new ApiError('Unknown US ticker', 'symbol')
+    const list = (D().watchlist ??= [])
+    if (list.some((w) => w.symbol === s)) throw new ApiError(`${s} is already on your watchlist.`, 'symbol')
+    const w = { id: uid('w'), symbol: s, createdAt: new Date().toISOString() }
+    list.push(w)
+    save()
+    return { ...w, security: toSecurity(s) }
+  },
+  async removeFromWatchlist(symbol) {
+    await wait()
+    D().watchlist = (D().watchlist ?? []).filter((w) => w.symbol !== symbol)
+    save()
+  },
+
   async searchSecurities(query) {
     await wait(60)
     const q = query.trim().toUpperCase()

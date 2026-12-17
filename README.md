@@ -16,6 +16,8 @@ Design prototype (mock data): [Figma](https://deep-dress-20663150.figma.site/)
   - A per-ticker **My Performance vs Market** chart with buy/sell markers.
   - A 1-day intraday chart.
 - **Position summary:** shares, average cost, cost basis, unrealized and realized P&L, and day change.
+- **Benchmark comparison:** see what the same money would have earned in the S&P 500 (SPY), Nasdaq-100 (QQQ) or the total US market (VTI).
+- **Watchlist:** follow tickers you don't own, with live prices and price charts.
 - **Fidelity PDF import:** the statement is read in your browser and nothing is saved until you approve the review screen. You can undo an import.
 - **Secure accounts:** email and password sign-in with verification, password reset and account deletion.
 - **Mobile:** responsive layout, installable as an app on your phone (PWA).
@@ -86,7 +88,7 @@ apps/
 
 **Prerequisites:** Node.js 20+, Python 3.12+, a free [Supabase](https://supabase.com) project, and free API keys from [Finnhub](https://finnhub.io) and [Tiingo](https://www.tiingo.com). The keys are optional: Yahoo Finance is used without them.
 
-1. **Database:** run `supabase/migrations/0001_init.sql` in the Supabase SQL Editor.
+1. **Database:** run the files in `supabase/migrations/` in order (`0001_init.sql`, `0002_watchlist.sql`) in the Supabase SQL Editor.
 2. **Backend:**
    ```bash
    cd backend

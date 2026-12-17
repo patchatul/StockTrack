@@ -6,6 +6,14 @@ export type SortKey =
   | 'tag-buy' | 'tag-hold' | 'tag-sell'
   | 'type-etf' | 'type-stock' | 'type-mutual'
 
+export type Benchmark = 'none' | 'SPY' | 'QQQ' | 'VTI'
+export const BENCHMARKS: { value: Benchmark; label: string }[] = [
+  { value: 'none', label: 'No comparison' },
+  { value: 'SPY', label: 'S&P 500 (SPY)' },
+  { value: 'QQQ', label: 'Nasdaq-100 (QQQ)' },
+  { value: 'VTI', label: 'Total US market (VTI)' },
+]
+
 interface SettingsState {
   portfolioId: string | null
   sidebarCollapsed: boolean
@@ -15,6 +23,10 @@ interface SettingsState {
   simulateWhenClosed: boolean
   /** Stream live prices over WebSocket while the market is open */
   liveStreaming: boolean
+  /** Benchmark line on the Portfolio P&L chart */
+  benchmark: Benchmark
+  /** Sidebar list: your holdings or your watchlist */
+  listTab: 'stocks' | 'watchlist'
   set: (patch: Partial<Omit<SettingsState, 'set'>>) => void
 }
 
@@ -28,6 +40,8 @@ export const useSettings = create<SettingsState>()(
       privacyMode: false,
       simulateWhenClosed: true,
       liveStreaming: true,
+      benchmark: 'SPY',
+      listTab: 'stocks',
       set: (patch) => set(patch),
     }),
     { name: 'stocktrack:settings' },

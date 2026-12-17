@@ -2,7 +2,7 @@
  * Talks to the FastAPI backend (SPEC §8). Every request carries the user's Supabase
  * access token; the server checks it and Row Level Security limits it to their data.
  */
-import type { Bar, Category, HoldingDetail, Portfolio, Quote, Security, Transaction } from '../types'
+import type { Bar, Category, HoldingDetail, Portfolio, Quote, Security, Transaction, WatchItem } from '../types'
 import { supabase } from '../lib/supabase'
 import { ApiError, type Api, type Intraday } from './types'
 
@@ -53,6 +53,10 @@ export const httpApi: Api = {
   createCategory: (name, color) => req<Category>('POST', '/categories', { name, color }),
   updateCategory: (id, patch) => req<void>('PATCH', `/categories/${enc(id)}`, patch),
   deleteCategory: (id) => req<void>('DELETE', `/categories/${enc(id)}`),
+
+  listWatchlist: () => req<WatchItem[]>('GET', '/watchlist'),
+  addToWatchlist: (symbol) => req<WatchItem>('POST', '/watchlist', { symbol }),
+  removeFromWatchlist: (symbol) => req<void>('DELETE', `/watchlist/${enc(symbol)}`),
 
   searchSecurities: (q) => req<Security[]>('GET', `/market/search?q=${enc(q)}`),
   async getSecurity(symbol) {

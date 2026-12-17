@@ -8,6 +8,7 @@ export interface MockDB {
   holdings: Holding[]
   transactions: Transaction[]
   categories: Category[]
+  watchlist?: { id: string; symbol: string; createdAt: string }[]
 }
 
 export function emptyDb(): MockDB {

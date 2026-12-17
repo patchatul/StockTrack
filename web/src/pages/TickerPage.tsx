@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import clsx from 'clsx'
-import { ArrowLeft, Pencil, Plus, Target, Trash2 } from 'lucide-react'
-import { useBars, useCategories, useHoldingMutations, useIntraday, useSecurity } from '../hooks/queries'
+import { ArrowLeft, Eye, Pencil, Plus, Target, Trash2 } from 'lucide-react'
+import { useBars, useCategories, useHoldingMutations, useIntraday, useSecurity, useWatchlist, useWatchlistMutations } from '../hooks/queries'
 import { usePortfolio } from '../hooks/usePortfolio'
 import { performanceSeries } from '../lib/positions'
 import { fmtDate, todayISO } from '../lib/dates'
@@ -53,6 +53,16 @@ export function TickerPage() {
     () => (row && bars.data ? performanceSeries(row.holding.transactions, bars.data, quote ? { date: todayISO(), price: quote.price } : undefined) : { points: [], events: [] }),
     [row, bars.data, quote],
   )
+  // Tickers you don't own: price change only (watchlist, search results)
+  const marketPoints = useMemo(() => {
+    if (row || !bars.data?.length) return []
+    const rows = quote && quote.live && bars.data[bars.data.length - 1].date < todayISO() ? [...bars.data, { date: todayISO(), close: quote.price }] : bars.data
+    const base = rows[0].close
+    return rows.map((b) => ({ date: b.date, market: b.close / base - 1, myPerf: 0 }))
+  }, [row, bars.data, quote])
+  const watchlist = useWatchlist()
+  const watchM = useWatchlistMutations()
+  const watching = (watchlist.data ?? []).some((w) => w.symbol === symbol)
   const isNavSym = security.data?.assetType === 'mutual_fund' || security.data?.assetType === 'money_market'
   const intradayQ = useIntraday(symbol, !!security.data && !isNavSym)
   const intraday = useMemo(() => {
@@ -111,6 +121,18 @@ export function TickerPage() {
                   <span className="hidden sm:inline"> {isNav ? `NAV as of ${fmtDate(quote?.asOf ?? bars.data?.at(-1)?.date ?? todayISO(), { month: 'short', day: 'numeric' })}` : 'today'}</span>
                 </p>
               </div>
+              {!row && (
+                <Button
+                  variant="outline"
+                  className={clsx('px-2 sm:px-3', watching && 'border-gain text-white')}
+                  disabled={watchM.add.isPending || watchM.remove.isPending}
+                  onClick={() => (watching ? watchM.remove.mutate(sec.symbol) : watchM.add.mutate(sec.symbol))}
+                  aria-pressed={watching}
+                  aria-label={watching ? `Stop watching ${sec.symbol}` : `Add ${sec.symbol} to watchlist`}
+                >
+                  <Eye size={14} className={watching ? 'text-gain' : ''} /> <span className="hidden sm:inline">{watching ? 'Watching' : 'Watch'}</span>
+                </Button>
+              )}
               {row && (
                 <Button variant="outline" className="px-2 sm:px-3" onClick={() => setEditOpen(true)} aria-label={`Edit ${sec.symbol}`}>
                   <Pencil size={14} /> <span className="hidden sm:inline">Edit</span>
@@ -129,9 +151,19 @@ export function TickerPage() {
         </div>
 
         {!row ? (
-          <Card>
-            <EmptyState title={`${sec.symbol} isn't in this portfolio`} action={<Button onClick={() => openAdd(sec.symbol)}><Plus size={14} /> Add {sec.symbol}</Button>} />
-          </Card>
+          <>
+            <Card chart className="h-[24rem] sm:h-[28rem]">
+              <PerformanceChart marketOnly points={marketPoints} events={[]} intraday={intraday} prevClose={quote?.prevClose ?? price} loading={bars.isLoading} />
+            </Card>
+            <Card className="flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm text-soft">
+                You don't own <b className="text-white">{sec.symbol}</b> in this portfolio{watching ? ' · it’s on your watchlist' : ''}.
+              </p>
+              <Button onClick={() => openAdd(sec.symbol)}>
+                <Plus size={14} /> Add {sec.symbol}
+              </Button>
+            </Card>
+          </>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">

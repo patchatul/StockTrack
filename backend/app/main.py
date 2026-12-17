@@ -12,7 +12,7 @@ from .db import close_pool, open_pool
 from .market.providers import close_client
 from .market.stream import hub
 from .errors import install_error_handlers
-from .routers import categories, holdings, market, me, portfolios, stream, transactions
+from .routers import categories, holdings, market, me, portfolios, stream, transactions, watchlist
 
 logging.basicConfig(level=logging.INFO)
 settings = get_settings()
@@ -75,5 +75,5 @@ async def health():
     return {"ok": True}
 
 
-for r in (portfolios.router, holdings.router, transactions.router, categories.router, market.router, me.router, stream.router):
+for r in (portfolios.router, holdings.router, transactions.router, categories.router, market.router, me.router, stream.router, watchlist.router):
     app.include_router(r, prefix="/api/v1")

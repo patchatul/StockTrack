@@ -53,6 +53,13 @@ export interface HoldingDetail extends Holding {
   transactions: Transaction[]
 }
 
+export interface WatchItem {
+  id: string
+  symbol: string
+  createdAt: string
+  security: Security
+}
+
 export interface Bar {
   date: string
   close: number

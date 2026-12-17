@@ -1,4 +1,4 @@
-import type { Bar, Category, HoldingDetail, Portfolio, Quote, Security, Side, Tag, Transaction } from '../types'
+import type { Bar, Category, HoldingDetail, Portfolio, Quote, Security, Side, Tag, Transaction, WatchItem } from '../types'
 
 export class ApiError extends Error {
   constructor(message: string, public field?: string) {
@@ -56,6 +56,10 @@ export interface Api {
   createCategory(name: string, color: string): Promise<Category>
   updateCategory(id: string, patch: { name?: string; color?: string }): Promise<void>
   deleteCategory(id: string): Promise<void>
+
+  listWatchlist(): Promise<WatchItem[]>
+  addToWatchlist(symbol: string): Promise<WatchItem>
+  removeFromWatchlist(symbol: string): Promise<void>
 
   searchSecurities(query: string): Promise<Security[]>
   getSecurity(symbol: string): Promise<Security | null>

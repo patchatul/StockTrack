@@ -1,14 +1,16 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { Link } from 'react-router'
 import clsx from 'clsx'
 import { usePortfolio } from '../hooks/usePortfolio'
-import { useBarsMany, useCategories } from '../hooks/queries'
-import { portfolioSeries } from '../lib/positions'
+import { useBars, useBarsMany, useCategories } from '../hooks/queries'
+import { benchmarkSeries, portfolioSeries } from '../lib/positions'
+import { BENCHMARKS, useSettings } from '../store/settings'
+import { useQuotes } from '../store/quotes'
 import { todayISO } from '../lib/dates'
 import { fmtPct } from '../lib/format'
 import { TYPE_LABEL, type AssetType } from '../types'
 import { PortfolioChart } from '../components/charts'
-import { HoldingsList } from '../components/HoldingsList'
+import { StockLists } from '../components/StockLists'
 import { Card, ErrorState, Money, PnL, SectionLabel, Skeleton } from '../components/ui'
 
 function Stat({ label, children, loading }: { label: string; children: React.ReactNode; loading: boolean }) {
@@ -66,6 +68,24 @@ export function PortfolioPage() {
     )
   }, [rows, barsLoading])
 
+  // Benchmark: the same cash flows invested in SPY / QQQ / VTI instead
+  const benchmark = useSettings((s) => s.benchmark)
+  const benchSymbol = benchmark === 'none' ? undefined : benchmark
+  const benchBars = useBars(benchSymbol)
+  const ensure = useQuotes((s) => s.ensure)
+  const benchQuote = useQuotes((s) => (benchSymbol ? s.quotes[benchSymbol] : undefined))
+  useEffect(() => {
+    if (benchSymbol) ensure([benchSymbol])
+  }, [benchSymbol, ensure])
+  const benchPoints = useMemo(() => {
+    if (!benchSymbol || !benchBars.data || !series.length) return []
+    const txns = rows.flatMap((r) => r.holding.transactions)
+    return benchmarkSeries(txns, benchBars.data, series.map((p) => p.date), benchQuote ? { date: todayISO(), price: benchQuote.price } : undefined)
+  }, [benchSymbol, benchBars.data, series, rows, benchQuote])
+  const bench = benchSymbol
+    ? { symbol: benchSymbol, label: BENCHMARKS.find((b) => b.value === benchmark)!.label, points: benchPoints, loading: benchBars.isLoading }
+    : null
+
   const byType = useMemo(() => {
     const m = new Map<AssetType, number>()
     for (const r of rows) m.set(r.holding.security.assetType, (m.get(r.holding.security.assetType) ?? 0) + r.m.marketValue)
@@ -99,7 +119,7 @@ export function PortfolioPage() {
       </div>
 
       <Card chart className="h-88 sm:h-104">
-        <PortfolioChart series={series} loading={isLoading || barsLoading} />
+        <PortfolioChart series={series} loading={isLoading || barsLoading} bench={bench} />
       </Card>
 
       <div className="grid gap-4 md:grid-cols-3">
@@ -134,9 +154,8 @@ export function PortfolioPage() {
 
       {/* Phones: holdings list lives on the dashboard too (sidebar is hidden) */}
       <Card className="lg:hidden">
-        <SectionLabel className="mb-3">My Stocks</SectionLabel>
         <div className="flex max-h-128 flex-col">
-          <HoldingsList rows={rows} isLoading={isLoading} />
+          <StockLists rows={rows} isLoading={isLoading} />
         </div>
       </Card>
     </div>

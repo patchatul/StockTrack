@@ -22,6 +22,16 @@ function useInvalidate() {
   return (...keys: string[]) => Promise.all(keys.map((k) => qc.invalidateQueries({ queryKey: [k] })))
 }
 
+export const useWatchlist = () => useQuery({ queryKey: ['watchlist'], queryFn: api.listWatchlist })
+
+export function useWatchlistMutations() {
+  const inv = useInvalidate()
+  return {
+    add: useMutation({ mutationFn: (symbol: string) => api.addToWatchlist(symbol), onSuccess: () => inv('watchlist') }),
+    remove: useMutation({ mutationFn: (symbol: string) => api.removeFromWatchlist(symbol), onSuccess: () => inv('watchlist') }),
+  }
+}
+
 export function useHoldingMutations() {
   const inv = useInvalidate()
   return {

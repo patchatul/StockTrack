@@ -91,3 +91,38 @@ describe('portfolioSeries', () => {
     expect(s[2].pnl).toBeCloseTo(20 + 10)
   })
 })
+
+import { benchmarkSeries } from './positions'
+
+describe('benchmarkSeries (same cash into the benchmark)', () => {
+  const bench = [
+    { date: '2024-01-01', close: 100 },
+    { date: '2024-01-02', close: 110 },
+    { date: '2024-01-03', close: 121 },
+  ]
+  const dates = ['2024-01-01', '2024-01-02', '2024-01-03']
+
+  it('invests each buy at that day’s benchmark close', () => {
+    const s = benchmarkSeries([t('buy', '2024-01-01', 10, 50)], bench, dates) // $500 → 5 units
+    expect(s.map((p) => p.value)).toEqual([500, 550, expect.closeTo(605)])
+    expect(s[2].pnl).toBeCloseTo(105)
+  })
+
+  it('takes sells back out of the benchmark and counts them as returned cash', () => {
+    const s = benchmarkSeries([t('buy', '2024-01-01', 10, 50), t('sell', '2024-01-02', 5, 66)], bench, dates)
+    // day 2: 5 units = $550, withdraw $330 → 2 units left; day 3: 2 × 121 = 242
+    expect(s[2].value).toBeCloseTo(242)
+    expect(s[2].pnl).toBeCloseTo(242 + 330 - 500)
+  })
+
+  it('never withdraws more than the benchmark holds', () => {
+    const s = benchmarkSeries([t('buy', '2024-01-01', 1, 100), t('sell', '2024-01-02', 1, 500)], bench, dates)
+    expect(s[1].value).toBeCloseTo(0)
+    expect(s[1].pnl).toBeCloseTo(110 - 100)
+  })
+
+  it('uses a live price for today', () => {
+    const s = benchmarkSeries([t('buy', '2024-01-01', 1, 100)], bench, [...dates, '2024-01-04'], { date: '2024-01-04', price: 130 })
+    expect(s[3].value).toBeCloseTo(130)
+  })
+})

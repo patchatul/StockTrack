@@ -212,3 +212,50 @@ export function portfolioSeries(
   }
   return allDates.filter((d) => totals.get(d)!.active).map((d) => ({ date: d, value: totals.get(d)!.value, pnl: totals.get(d)!.pnl }))
 }
+
+export interface BenchPoint {
+  date: string
+  value: number
+  pnl: number
+}
+
+/**
+ * "What if every dollar had gone into the benchmark instead?" (money-weighted comparison)
+ * Each buy invests the same cash into the benchmark at that day's close; each sell takes the
+ * same cash back out (never more than the benchmark position is worth).
+ * Returns one point per date in `dates`, aligned with portfolioSeries().
+ */
+export function benchmarkSeries(txns: Transaction[], bench: Bar[], dates: string[], live?: { date: string; price: number }): BenchPoint[] {
+  if (!bench.length || !dates.length) return []
+  const closes = new Map(bench.map((b) => [b.date, b.close]))
+  if (live) closes.set(live.date, live.price)
+  const sorted = sortTxns(txns)
+  const firstClose = bench[0].close
+  let i = 0
+  let units = 0
+  let invested = 0
+  let withdrawn = 0
+  let last = firstClose
+  // Benchmark closes on or before each trade date (weekends/holidays use the prior close).
+  const allDates = [...new Set([...dates, ...sorted.map((t) => t.tradeDate)])].sort()
+  const out = new Map<string, BenchPoint>()
+  for (const d of allDates) {
+    last = closes.get(d) ?? last
+    while (i < sorted.length && sorted[i].tradeDate <= d) {
+      const t = sorted[i++]
+      if (t.side === 'buy') {
+        const cash = t.shares * t.price + t.fees
+        units += cash / last
+        invested += cash
+      } else {
+        const cash = Math.min(t.shares * t.price - t.fees, units * last)
+        if (cash > 0) {
+          units -= cash / last
+          withdrawn += cash
+        }
+      }
+    }
+    out.set(d, { date: d, value: units * last, pnl: units * last + withdrawn - invested })
+  }
+  return dates.map((d) => out.get(d)!)
+}

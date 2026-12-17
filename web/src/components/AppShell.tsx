@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { usingMockData } from '../api'
 import { usePortfolio } from '../hooks/usePortfolio'
+import { useWatchlist } from '../hooks/queries'
 import { marketStatus } from '../lib/dates'
 import { isSessionValid, useAuth } from '../store/auth'
 import { useQuotes } from '../store/quotes'
@@ -80,7 +81,8 @@ export function AppShell() {
   const ready = useAuth((s) => s.ready)
   const loc = useLocation()
   const { rows, totals, portfolio, portfolios, isLoading } = usePortfolio()
-  const symbols = useMemo(() => rows.map((r) => r.holding.symbol), [rows])
+  const watch = useWatchlist()
+  const symbols = useMemo(() => [...new Set([...rows.map((r) => r.holding.symbol), ...(watch.data ?? []).map((w) => w.symbol)])], [rows, watch.data])
   useLiveQuotes(symbols)
   useQuoteStream(isSessionValid(user))
 
