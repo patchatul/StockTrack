@@ -18,8 +18,8 @@ export function BottomTabs() {
         <List size={20} /> Holdings
       </NavLink>
       <button onClick={() => openAdd()} className="flex flex-1 flex-col items-center gap-0.5 py-1 text-[10px] font-medium text-muted" aria-label="Add stock">
-        <span className="-mt-5 flex size-12 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-black/50">
-          <Plus size={22} />
+        <span className="-mt-6 flex size-10 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-black/50">
+          <Plus size={16} />
         </span>
         Add
       </button>

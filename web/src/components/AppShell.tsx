@@ -40,7 +40,8 @@ export function AppShell() {
       <TopBar totals={totals} portfolio={portfolio} portfolios={portfolios} />
       <div className="flex min-h-0 flex-1">
         <Sidebar rows={rows} isLoading={isLoading} />
-        <main className="min-w-0 flex-1 overflow-y-auto pb-24 lg:pb-0">
+        {/* Bottom padding = height of the phone tab bar (plus the iPhone home-indicator area) */}
+        <main className="min-w-0 flex-1 overflow-y-auto pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
           <Outlet />
         </main>
       </div>

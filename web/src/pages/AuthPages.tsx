@@ -205,7 +205,7 @@ export function SignupPage() {
         <Field label="Email" error={errors.email}>
           {(id) => <TextInput id={id} type="email" autoComplete="username" value={v.email} onChange={(e) => upd('email')(e.target.value)} invalid={!!errors.email} autoFocus />}
         </Field>
-        <Field label="Password" error={errors.password} hint="At least 10 characters. Don't reuse your Fidelity or email password.">
+        <Field label="Password" error={errors.password} hint="At least 10 characters. Uppercase, lowercase, and number recommended.">
           {(id) => <PasswordInput id={id} autoComplete="new-password" value={v.password} onChange={upd('password')} invalid={!!errors.password} />}
         </Field>
         <Field label="Confirm password" error={errors.confirm}>

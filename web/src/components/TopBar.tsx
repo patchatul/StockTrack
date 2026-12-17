@@ -61,7 +61,7 @@ export function TopBar({ totals, portfolio, portfolios }: { totals: Totals; port
         <span className="flex size-8 items-center justify-center rounded-lg bg-primary">
           <TrendingUp size={18} className="text-white" />
         </span>
-        <span className="hidden text-lg font-bold tracking-wider text-white sm:inline">StockTrack</span>
+        <span className="hidden text-lg font-bold  text-white sm:inline">StockTrack</span>
       </Link>
       {portfolios.length > 1 && (
         <select

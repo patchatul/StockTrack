@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import clsx from 'clsx'
 import { ArrowLeft, Pencil, Plus, Target } from 'lucide-react'
 import { useBars, useCategories, useSecurity } from '../hooks/queries'
@@ -35,6 +35,8 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 export function TickerPage() {
   const symbol = decodeURIComponent(useParams().symbol ?? '').toUpperCase()
+  const navigate = useNavigate()
+  const location = useLocation()
   const { rows, isLoading, error } = usePortfolio()
   const row = rows.find((r) => r.holding.symbol === symbol)
   const security = useSecurity(symbol)
@@ -75,9 +77,14 @@ export function TickerPage() {
       <div className="flex min-w-0 flex-col gap-4">
         {/* Header: ticker and price share one line on every screen size */}
         <div>
-          <Link to="/" className="mb-1 inline-flex items-center gap-1 text-xs text-muted hover:text-white lg:hidden">
-            <ArrowLeft size={13} /> Back
-          </Link>
+          {/* Goes back to where you came from (e.g. Holdings); falls back to the dashboard on a fresh page load */}
+          <button
+            type="button"
+            onClick={() => (location.key !== 'default' ? navigate(-1) : navigate('/'))}
+            className="mb-3 inline-flex items-center gap-1 rounded-lg border border-muted/80 px-3 py-1.5 text-sm font-medium text-soft transition-colors hover:border-white hover:text-white lg:hidden"
+          >
+            <ArrowLeft size={18} /> Back
+          </button>
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -134,7 +141,7 @@ export function TickerPage() {
                 <PnL value={m!.unrealized} pct={m!.unrealizedPct} money={true} className="text-sm sm:text-base" />
               </StatCard>
             </div>
-            <Card chart className="h-[24rem] sm:h-[28rem]">
+            <Card chart className="h-96 sm:h-112">
               <PerformanceChart points={perf.points} events={perf.events} intraday={intraday} prevClose={quote?.prevClose ?? price} loading={bars.isLoading} />
             </Card>
             {row.holding.notes && (

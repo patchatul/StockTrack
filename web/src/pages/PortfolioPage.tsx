@@ -98,7 +98,7 @@ export function PortfolioPage() {
         </Stat>
       </div>
 
-      <Card chart className="h-[22rem] sm:h-[26rem]">
+      <Card chart className="h-88 sm:h-104">
         <PortfolioChart series={series} loading={isLoading || barsLoading} />
       </Card>
 
@@ -135,7 +135,7 @@ export function PortfolioPage() {
       {/* Phones: holdings list lives on the dashboard too (sidebar is hidden) */}
       <Card className="lg:hidden">
         <SectionLabel className="mb-3">My Stocks</SectionLabel>
-        <div className="flex max-h-[32rem] flex-col">
+        <div className="flex max-h-128 flex-col">
           <HoldingsList rows={rows} isLoading={isLoading} />
         </div>
       </Card>
